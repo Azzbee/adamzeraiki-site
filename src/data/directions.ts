@@ -8,5 +8,8 @@ export const directions: Direction[] = [
   { slug: '/liquid', title: 'Liquid type', by: 'Claude', idea: 'Editorial and kinetic: his name melts under the cursor through a WebGL fluid shader.' },
   { slug: '/room', title: 'The room', by: 'Claude', idea: 'An isometric 3D diorama of his desk; the camera flies from object to object as you scroll.' },
   { slug: '/print', title: 'Print run', by: 'Claude', idea: 'A risograph poster studio: a live three-ink halftone print that slips out of register as you move.' },
+  { slug: '/codex/switchyard', title: 'Switchyard', by: 'Codex', idea: 'Alfred’s workflow as a 3D conveyor: dispatch a task, it stops at the approval gate until you approve it.' },
+  { slug: '/codex/living-patterns', title: 'Living Patterns', by: 'Codex', idea: 'A live reaction-diffusion field you seed by touch, around the virtual-cell research.' },
+  { slug: '/codex/knight-moves', title: 'Knight Moves', by: 'Codex', idea: 'A cobalt chess poster you can play: find the shortest knight route.' },
   { slug: '/v1', title: 'Liquid glass (first version)', by: 'Claude', idea: 'The first build: light glass, clay objects floating over the name.' },
 ];
