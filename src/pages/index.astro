@@ -1,0 +1,294 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '../styles/global.css';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Higgsfield renders: drop public/objects/<object>.webp (or .png) in and that slot uses
+// the image instead of the live 3D model. See higgsfield/README.md.
+const render = (id: string) => {
+  for (const ext of ['webp', 'png']) {
+    if (fs.existsSync(path.join(process.cwd(), 'public', 'objects', `${id}.${ext}`))) return `/objects/${id}.${ext}`;
+  }
+  return null;
+};
+
+const site = 'https://adamzeraiki.vercel.app';
+const title = 'Adam Zeraiki';
+const description =
+  'Adam Zeraiki builds AI systems, runs student hackathons with Unaite and UTOPIA, and does research on language models and virtual cells. CentraleSupélec x ESSEC, Paris.';
+
+const built = [
+  {
+    object: 'robot',
+    title: 'Multi-agent orchestration at L’Oréal',
+    when: 'Summer 2026, AI engineering intern, L’Oréal Beauty Tech',
+    body: 'Built multi-agent orchestration systems for the IT supply chain team, plus the tools around them: an inbox triage assistant, a manager companion kit, and an AI literacy course for colleagues.',
+  },
+  {
+    object: 'chat',
+    title: 'Alfred',
+    when: 'Production assistant on WhatsApp and WeCom',
+    body: 'A multilingual assistant that works in French, English, Arabic and Mandarin. It plans, executes and renders each request, with policy and approval gates in between, and is covered by 347+ automated tests.',
+  },
+  {
+    object: 'scalpel',
+    title: 'Surgical-tool recognition',
+    when: 'Deployed at a hospital in Lviv, Ukraine',
+    body: 'A computer vision system, built on YOLOv8, that recognises surgical instruments. It was delivered to and deployed at the hospital.',
+  },
+  {
+    object: 'graph',
+    title: 'Lattice',
+    when: 'Scientific literature as a knowledge graph',
+    body: 'Parses papers with GROBID and Docling, extracts structured claims with Claude, stores them in Neo4j and pgvector, and answers questions through agentic GraphRAG.',
+    link: { href: 'https://github.com/Azzbee/Builddddd', text: 'Code on GitHub' },
+  },
+  {
+    object: 'phone',
+    title: 'Peakly',
+    when: 'iOS app, live on the App Store',
+    body: 'A productivity app for iPhone, built and shipped to the App Store.',
+  },
+  {
+    object: 'pin',
+    title: 'Noura',
+    when: 'Safer walking routes in Paris',
+    body: 'A maps app that gives women the safest walking path, not just the fastest one.',
+    link: { href: 'https://github.com/Azzbee/noura-safe-city-walks', text: 'Code on GitHub' },
+  },
+];
+
+const research = [
+  {
+    object: 'paper',
+    title: 'Mapping Teaching-Style Spectra in LLMs',
+    when: 'Preprint, April 2026. With Lucas Jung (lead) and Rina Badariotti, supported by Inria',
+    body: 'How do language models teach? We compared 13 models from OpenAI, Anthropic, Google, Mistral and others on seven pedagogical axes, using 1,000 questions across 10 university subjects and an LLM-as-judge setup validated with a second judge.',
+    stats: [
+      ['13', 'models'],
+      ['7', 'teaching axes'],
+      ['9,977', 'pairwise judgments'],
+    ],
+  },
+  {
+    object: 'cell',
+    title: 'SkinPerturb',
+    when: 'Solo project, entry for the Arc Virtual Cell Challenge 2026',
+    body: 'A benchmark for predicting how skin cells respond to perturbations. Alongside it, I’m working towards a foundation model of how cells respond to stimuli, with the long-term aim of testing drugs in silico instead of on animals and tailoring treatment to a patient’s own cells.',
+  },
+  {
+    object: 'sliders',
+    title: 'Do weight-editing agents understand what they edit?',
+    when: 'In progress',
+    body: 'An agent changes another model’s parameters for a target task, and we measure performance before and after. The pilot plants known faults to see whether the agent finds them. The aim is to make language models less of a black box.',
+  },
+];
+
+const events = [
+  {
+    object: 'trophy',
+    title: 'Paris Builds',
+    when: 'Unaite, 27–28 June 2026',
+    body: 'A 36-hour hackathon for AI and robotics builders. Over 350 applications for 150 places. The final jury included Nicolas Dessaigne of Y Combinator, and two of the teams formed that weekend went on to join Y Combinator.',
+    big: '36 teams, 36 hours',
+  },
+  {
+    object: 'badge',
+    title: 'HackEurope',
+    when: 'Unaite, Paris hub',
+    body: 'Over 1,000 builders across Paris, Dublin and Stockholm, with the Paris hub at CentraleSupélec. I’m now preparing the Paris hub for the 2027 edition.',
+  },
+  {
+    object: 'laptop',
+    title: 'Hack Voodoo',
+    when: 'Unaite with Anthropic and Voodoo, April 2026',
+    body: '30 hours at Voodoo’s Paris headquarters, in teams of three, with every participant given access to Anthropic’s latest models.',
+  },
+  {
+    object: 'microphone',
+    title: 'Paper Club',
+    when: 'Unaite talk series',
+    body: 'Long-form sessions with one researcher at a time. For Emmanuel Ameisen of Anthropic, 176 people applied for 115 seats.',
+  },
+];
+
+const elsewhere = [
+  { object: 'knight', title: 'Chess', body: 'Ask me for a game.' },
+  { object: 'f1', title: 'Formula 1', body: 'And the statistics behind it.', link: 'https://github.com/Azzbee/f1-statistical-analysis' },
+  { object: 'tile', title: 'Mandarin', body: 'Learning it, on top of French, English and Arabic.' },
+  { object: 'globe', title: 'Paris, Dubai, London', body: 'Where my people are. Dublin next: exchange at UCD in spring 2027.' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#EEF1F5" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={site} />
+    <meta property="og:image" content={`${site}/og.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#built">Skip to content</a>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div id="tip" role="status" aria-live="polite"></div>
+
+    <nav class="nav" aria-label="Sections">
+      <a class="nav-name" href="#top" aria-label="Adam Zeraiki, back to top"><span class="full">Adam Zeraiki</span><span class="short" aria-hidden="true">AZ</span></a>
+      <div class="nav-links">
+        <a href="#built">Built</a>
+        <a href="#research">Research</a>
+        <a href="#events">Events</a>
+        <a href="#elsewhere">Elsewhere</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+
+    <header class="hero" id="top" data-view="hero">
+      <div class="hero-inner">
+        <h1 class="name"><span>Adam</span> <span>Zeraiki</span></h1>
+        <div class="hero-foot">
+          <div class="hero-copy">
+            <p class="intro">
+              I build AI systems people actually use, run hackathons with Unaite and UTOPIA, and do research on how
+              language models teach and how cells respond. AIDAMS student at CentraleSupélec and ESSEC, Paris.
+            </p>
+            <p class="hint" aria-hidden="true">Click any object to spin it.</p>
+          </div>
+          <aside class="now glass" aria-label="What I’m working on now">
+            <h2>Now</h2>
+            <ul>
+              <li>Preparing the Paris hub of HackEurope 2027</li>
+              <li>A pilot on whether weight-editing agents understand what they edit</li>
+              <li>An entry for the Arc Virtual Cell Challenge 2026</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="built" class="section">
+        <div class="section-head">
+          <h2>Things I’ve built</h2>
+          <p>Software that runs somewhere real: in a company, a hospital, an app store, a group chat.</p>
+        </div>
+        <ul class="rows">
+          {built.map((b) => (
+            <li class="row">
+              {render(b.object) ? (<div class="well glass"><img class="well-img" src={render(b.object)!} alt="" loading="lazy" /></div>) : (<div class="well glass" data-view="well" data-object={b.object} aria-hidden="true"></div>)}
+              <div class="row-text">
+                <h3>{b.title}</h3>
+                <p class="when">{b.when}</p>
+                <p>{b.body}</p>
+                {b.link && <a class="link" href={b.link.href}>{b.link.text}</a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="also">
+          Also: CNN-based defect detection at EDF R&amp;D, and <strong>Zeraiki Labs</strong>, my studio building AI
+          agents for companies.
+        </p>
+      </section>
+
+      <section id="research" class="section">
+        <div class="section-head">
+          <h2>Research</h2>
+          <p>Two threads: how language models behave, and models that predict how cells behave.</p>
+        </div>
+        <ul class="rows rows-research">
+          {research.map((r) => (
+            <li class="row">
+              {render(r.object) ? (<div class="well well-lg glass"><img class="well-img" src={render(r.object)!} alt="" loading="lazy" /></div>) : (<div class="well well-lg glass" data-view="well" data-object={r.object} aria-hidden="true"></div>)}
+              <div class="row-text">
+                <h3>{r.title}</h3>
+                <p class="when">{r.when}</p>
+                <p>{r.body}</p>
+                {r.stats && (
+                  <dl class="stats">
+                    {r.stats.map(([n, l]) => (
+                      <div>
+                        <dt>{n}</dt>
+                        <dd>{l}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="events" class="section">
+        <div class="section-head">
+          <h2>Rooms full of builders</h2>
+          <p>
+            I sit on the board of Unaite, the federation of nine student AI associations across eight French grandes
+            écoles, and I preside over UTOPIA, ESSEC’s AI association, where I also run the hackathons and its
+            consulting arm builds AI automations for companies.
+          </p>
+        </div>
+        <ul class="rows">
+          {events.map((e) => (
+            <li class="row">
+              {render(e.object) ? (<div class="well glass"><img class="well-img" src={render(e.object)!} alt="" loading="lazy" /></div>) : (<div class="well glass" data-view="well" data-object={e.object} aria-hidden="true"></div>)}
+              <div class="row-text">
+                <h3>{e.title}</h3>
+                <p class="when">{e.when}</p>
+                {e.big && <p class="big">{e.big}</p>}
+                <p>{e.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="elsewhere" class="section">
+        <div class="section-head">
+          <h2>Elsewhere</h2>
+        </div>
+        <ul class="shelf">
+          {elsewhere.map((x) => (
+            <li class="shelf-item">
+              {render(x.object) ? (<div class="well well-shelf glass"><img class="well-img" src={render(x.object)!} alt="" loading="lazy" /></div>) : (<div class="well well-shelf glass" data-view="well" data-object={x.object} data-size="1.85" aria-hidden="true"></div>)}
+              <h3>{x.link ? <a class="link" href={x.link}>{x.title}</a> : x.title}</h3>
+              <p>{x.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="contact" class="section contact">
+        <h2>Say hello</h2>
+        <p>Projects, research, hackathons, or a game of chess.</p>
+        <a class="email" href="mailto:adamzeraiki@gmail.com">adamzeraiki@gmail.com</a>
+        <ul class="socials">
+          <li><a class="link" href="https://www.linkedin.com/in/adam-zeraiki/">LinkedIn</a></li>
+          <li><a class="link" href="https://github.com/Azzbee">GitHub</a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Every object on this page is modelled in code with three.js. Built with Astro.</p>
+      <p>© 2026 Adam Zeraiki</p>
+    </footer>
+
+    <script>
+      import { startStage } from '../scripts/stage';
+      startStage();
+    </script>
+  </body>
+</html>

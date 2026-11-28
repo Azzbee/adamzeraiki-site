@@ -1,0 +1,27 @@
+{
+  "how_to_use": "Ask Claude (with the Higgsfield connector) to generate any of these, remove the background, and save the result as public/objects/<id>.webp. That slot then shows the render instead of the live 3D model. Delete the file to go back to the code model.",
+  "model": "gpt_image_2_6",
+  "params": { "quality": "high", "resolution": "1k", "background": "transparent", "aspect_ratio": "1:1", "output_format": "webp" },
+  "style": "Soft 3D clay render, Apple-style product illustration, single object centred on a fully transparent background, gentle studio lighting from the top left, subtle clearcoat sheen, pastel palette of lilac #B7A6FF, mint #95E0C4, peach #FFBFA3, sky blue #A6D3FF and butter yellow #FFE38F with deep navy #24365A accents, no text, no logos, no shadow on the ground.",
+  "objects": {
+    "trophy": "A rounded butter-yellow hackathon trophy cup with two loop handles and a small coral star on the front, on a navy square plinth.",
+    "laptop": "An open silver laptop seen from three-quarters, screen showing colourful abstract code lines in pastel on a deep navy background.",
+    "badge": "An event lanyard badge: a white card with a lilac header band hanging from a sky-blue strap, blank face.",
+    "dna": "A DNA double helix with mint and lilac beads on the backbones and peach and butter rungs, slightly tilted.",
+    "cell": "A translucent mint-green biological cell with a lilac nucleus and small peach and butter organelles inside.",
+    "knight": "A glossy deep navy chess knight piece with a lilac mane, on a round base.",
+    "f1": "A generic peach Formula 1 race car with navy wings and halo, sky-blue wheel rims, side three-quarter view, no sponsor markings.",
+    "robot": "A cute rounded white robot head with a navy visor, two glowing mint eyes, lilac ear discs and a peach antenna bulb, on a small sky-blue body.",
+    "chat": "A puffy sky-blue speech bubble with three white dots, tail at the bottom left.",
+    "phone": "A navy smartphone showing a light productivity app with three concentric progress rings in coral, mint and sky blue.",
+    "pin": "A glossy coral map location pin with a white centre, standing over a mint ring on the ground.",
+    "graph": "A small knowledge graph: pastel spheres of different colours joined by thin navy rods.",
+    "paper": "A small stack of research paper sheets, the top one showing a pastel bar chart with seven bars.",
+    "sliders": "A white rounded mixing panel with three vertical sliders whose knobs are lilac, mint and peach at different heights.",
+    "microphone": "A classic stage microphone with a silver mesh head, lilac ring and navy handle.",
+    "tile": "An ivory mahjong-style tile with the Chinese character 学 in navy and a small coral square in the corner.",
+    "globe": "A sky-blue globe with white latitude and longitude lines and three small pins, coral, lilac and butter, linked by thin navy arcs.",
+    "scalpel": "A silver surgical scalpel framed by glowing mint detection-box corners, as in computer vision."
+  },
+  "estimated_cost": "About 0.75 credits per object at the settings above (quoted by Higgsfield on 28 Nov 2026); 18 objects come to roughly 13.5 credits."
+}
