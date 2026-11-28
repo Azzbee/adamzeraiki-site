@@ -1,0 +1,172 @@
+---
+import { person, built, alsoBuilt, research, events, elsewhere, meta } from '../../data/content';
+import stylesheet from '../../codex/switchyard/page.css?raw';
+import archivo from '../../codex/switchyard/archivo-black.woff2?inline';
+import fontLicense from '../../codex/switchyard/OFL.txt?raw';
+
+const font = '@font-face{font-family:Archivo Black;src:url(' + archivo + ') format("woff2");font-display:swap}';
+const styles = [font, stylesheet, '/*\n' + fontLicense + '\n*/'].join('\n');
+const featuredEvent = events[0];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={meta.description} />
+    <meta name="theme-color" content="#f35732" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>Switchyard | {person.name}</title>
+    <style is:inline set:html={styles}></style>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="mast frame">
+      <a class="wordmark" href="#main"><span class="mark" aria-hidden="true"></span>{person.name}</a>
+      <nav aria-label="Primary">
+        <a href="#work">Systems</a>
+        <a href="#research">Research</a>
+        <a class="desktop-nav" href="#gatherings">Gatherings</a>
+        <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="opening frame" aria-labelledby="switch-title">
+        <div class="opening-copy">
+          <a class="chapter" href="#work"><span aria-hidden="true">↘</span> Portfolio</a>
+          <h1 id="switch-title" aria-label="Switchyard"><span>Switch</span><span>yard<span class="period">.</span></span></h1>
+          <p>{person.oneLiner}</p>
+          <p class="affiliation">{person.school}</p>
+        </div>
+
+        <figure class="console" data-switchyard>
+          <figcaption class="console-head">
+            <span class="console-label">Alfred <span>/</span> Workflow demo</span>
+            <span class="console-state"><span aria-hidden="true"></span><span data-mode>Standby</span></span>
+          </figcaption>
+          <div class="machine" data-machine aria-hidden="true">
+            <canvas data-diagram></canvas>
+          </div>
+          <ol class="signal-path" aria-label="Workflow stages">
+            <li data-stage="0"><span></span>Plan</li>
+            <li data-stage="1"><span></span>Approve</li>
+            <li data-stage="2"><span></span>Execute</li>
+            <li data-stage="3"><span></span>Render</li>
+          </ol>
+          <div class="console-foot">
+            <p data-status aria-live="polite">Dispatch a task. It stops at the approval gate.</p>
+            <div class="console-actions">
+              <button type="button" data-reset aria-label="Reset workflow">Reset</button>
+              <button type="button" data-run>Dispatch task <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+          <noscript><p class="console-note">Enable JavaScript to run the workflow.</p></noscript>
+        </figure>
+      </section>
+
+      <section class="systems" id="work" aria-labelledby="systems-title">
+        <div class="frame section-pad">
+          <div class="section-head">
+            <h2 id="systems-title">Built systems<span>.</span></h2>
+            <p>AI agents, computer vision and apps.</p>
+          </div>
+          <div class="records">
+            {built.map(item => (
+              <article class="record" id={item.id}>
+                <p class="record-tags">{item.tags?.join(' / ')}</p>
+                <h3>{item.title}</h3>
+                <div class="record-text">
+                  <p class="when">{item.when}</p>
+                  <p>{item.body}</p>
+                  {item.link && <a href={item.link.href}>{item.link.text} <span aria-hidden="true">↗</span></a>}
+                </div>
+              </article>
+            ))}
+          </div>
+          <p class="aside-note">{alsoBuilt}</p>
+        </div>
+      </section>
+
+      <section class="lab" id="research" aria-labelledby="lab-title">
+        <div class="frame section-pad">
+          <div class="section-head">
+            <h2 id="lab-title">Research<span>.</span></h2>
+            <p>Teaching styles, cell responses and model weights.</p>
+          </div>
+          <div class="lab-works">
+            {research.map(item => (
+              <article id={item.id}>
+                <p class="when">{item.when}</p>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+                {item.stats && (
+                  <dl class="lab-stats">
+                    {item.stats.map(([value, label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+                  </dl>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="gatherings" id="gatherings" aria-labelledby="gather-title">
+        <div class="frame section-pad">
+          <div class="section-head">
+            <h2 id="gather-title">Builder gatherings<span>.</span></h2>
+          </div>
+          <div class="gather-feature">
+            <div>
+              <p class="when">{featuredEvent.when}</p>
+              <h3>{featuredEvent.title}</h3>
+              <p>{featuredEvent.body}</p>
+            </div>
+            <dl class="feature-stats">
+              {featuredEvent.stats?.map(([value, label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+          </div>
+          <div class="records">
+            {events.slice(1).map(item => (
+              <article class="record">
+                <p class="record-tags">{item.when}</p>
+                <h3>{item.title}</h3>
+                <div class="record-text"><p>{item.body}</p></div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="profile frame section-pad" aria-labelledby="profile-title">
+        <div class="section-head"><h2 id="profile-title">On my desk<span>.</span></h2></div>
+        <div class="profile-grid">
+          <div><h3>Now</h3><ul>{person.now.map(item => <li>{item}</li>)}</ul></div>
+          <div><h3>Roles</h3><ul>{person.roles.map(role => <li>{role}</li>)}</ul></div>
+          <div>
+            <h3>Elsewhere</h3>
+            <dl>{elsewhere.map(item => <div><dt>{item.link ? <a href={item.link}>{item.title} <span aria-hidden="true">↗</span></a> : item.title}</dt><dd>{item.body}</dd></div>)}</dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact" class="contact">
+      <div class="frame section-pad">
+        <h2>Get in touch<span>.</span></h2>
+        <div class="contact-links">
+          <a href={'mailto:' + person.email}>{person.email} <span aria-hidden="true">↗</span></a>
+          <a href={person.links.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href={person.links.github}>GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="signoff"><span>{person.name}</span><a href="#main">Back to top <span aria-hidden="true">↑</span></a></div>
+      </div>
+    </footer>
+
+    <script>
+      import { mountSwitchyard } from '../../codex/switchyard/scene.js';
+      mountSwitchyard(document.querySelector('[data-switchyard]'), () => import('three'));
+    </script>
+  </body>
+</html>

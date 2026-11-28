@@ -1,0 +1,170 @@
+---
+import { person, built, alsoBuilt, research, events, elsewhere, meta } from '../../data/content';
+import stylesheet from '../../codex/living-patterns/page.css?raw';
+import serif from '../../codex/living-patterns/instrument-serif.woff2?inline';
+import italic from '../../codex/living-patterns/instrument-serif-italic.woff2?inline';
+import fontLicense from '../../codex/living-patterns/OFL.txt?raw';
+import simulation from '../../codex/living-patterns/field.js?raw';
+
+const fontFaces = [
+  '@font-face{font-family:Instrument Serif;src:url(' + serif + ') format("woff2");font-display:swap}',
+  '@font-face{font-family:Instrument Serif;src:url(' + italic + ') format("woff2");font-style:italic;font-display:swap}',
+];
+const styles = [...fontFaces, stylesheet, '/*\n' + fontLicense + '\n*/'].join('\n');
+const [teaching, skin, weights] = research;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={meta.description} />
+    <meta name="theme-color" content="#e8eddf" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>Living Patterns | {person.name}</title>
+    <style is:inline set:html={styles}></style>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="mast page">
+      <a class="name" href="#main">{person.name}<i>.</i></a>
+      <p class="mast-note">AI systems &amp; virtual cells</p>
+      <nav aria-label="Primary">
+        <a href="#research">Research</a>
+        <a href="#work">Work</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="opening page" aria-labelledby="title">
+        <div class="opening-type">
+          <h1 id="title">Living <em>patterns.</em></h1>
+          <p>What happens when you disturb a system?</p>
+        </div>
+
+        <figure class="culture" data-culture>
+          <figcaption class="culture-head">
+            <span class="culture-title"><span class="sight" aria-hidden="true"></span> Reaction–diffusion</span>
+            <span class="culture-note">Illustrative simulation</span>
+            <div class="presets" role="group" aria-label="Pattern type">
+              <button type="button" data-recipe="coral" aria-pressed="true">Coral</button>
+              <button type="button" data-recipe="spots" aria-pressed="false">Spots</button>
+              <button type="button" data-recipe="maze" aria-pressed="false">Maze</button>
+            </div>
+          </figcaption>
+          <div class="culture-stage" data-field>
+            <canvas data-canvas aria-hidden="true"></canvas>
+            <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+            <span class="scale-mark" aria-hidden="true"></span>
+          </div>
+          <div class="culture-foot">
+            <p data-field-status aria-live="polite">Tap or drag in the field to seed a pattern.</p>
+            <div class="field-actions">
+              <button type="button" data-seed>Seed centre</button>
+              <button type="button" data-pause>Pause</button>
+              <button type="button" data-reset>Reset</button>
+            </div>
+          </div>
+          <noscript><p class="simulation-note">Enable JavaScript to seed the field.</p></noscript>
+        </figure>
+      </section>
+
+      <section class="about page" aria-labelledby="about-title">
+        <div>
+          <h2 id="about-title">I’m Adam.</h2>
+          <p class="annotation">{person.school}</p>
+        </div>
+        <div>
+          <p class="about-copy">{person.oneLiner}</p>
+          <p class="annotation">{person.places}</p>
+        </div>
+      </section>
+
+      <section class="studies page" id="research" aria-labelledby="research-title">
+        <h2 id="research-title">Research</h2>
+        <article class="study-feature" id={skin.id}>
+          <div class="study-index">
+            <p class="annotation">{skin.when}</p>
+            <h3>{skin.title}</h3>
+          </div>
+          <p class="study-copy">{skin.body}</p>
+        </article>
+        <div class="papers">
+          {[teaching, weights].map(item => (
+            <article id={item.id}>
+              <p class="annotation">{item.when}</p>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+              {item.stats && (
+                <dl class="stats">
+                  {item.stats.map(([value, label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+                </dl>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="work" class="work" aria-labelledby="work-title">
+        <div class="page work-in">
+          <h2 id="work-title">Built <em>&amp; deployed.</em></h2>
+          <div class="work-list">
+            {built.map(item => (
+              <article id={item.id}>
+                <p class="annotation">{item.when}</p>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+                {item.link && <a href={item.link.href}>{item.link.text} <span aria-hidden="true">↗</span></a>}
+              </article>
+            ))}
+          </div>
+          <p class="annotation side-note">{alsoBuilt}</p>
+        </div>
+      </section>
+
+      <section class="gatherings page" id="gatherings" aria-labelledby="gatherings-title">
+        <div class="gather-heading">
+          <h2 id="gatherings-title">Gatherings</h2>
+          <ul>{person.roles.map(role => <li>{role}</li>)}</ul>
+        </div>
+        <div class="event-list">
+          {events.map(item => (
+            <article>
+              <p class="annotation">{item.when}</p>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="notes page" aria-label="Current work and interests">
+        <div>
+          <h2>In progress</h2>
+          <ul>{person.now.map(note => <li>{note}</li>)}</ul>
+        </div>
+        <div>
+          <h2>Elsewhere</h2>
+          <dl>{elsewhere.map(item => <div><dt>{item.link ? <a href={item.link}>{item.title} <span aria-hidden="true">↗</span></a> : item.title}</dt><dd>{item.body}</dd></div>)}</dl>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact" class="contact">
+      <div class="page contact-in">
+        <h2>Say <em>hello.</em></h2>
+        <div class="contact-links">
+          <a href={'mailto:' + person.email}>{person.email} <span aria-hidden="true">↗</span></a>
+          <a href={person.links.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href={person.links.github}>GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <a class="annotation to-top" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+
+    <script type="module" is:inline set:html={simulation}></script>
+  </body>
+</html>
