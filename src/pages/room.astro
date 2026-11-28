@@ -1,0 +1,156 @@
+---
+import '@fontsource/young-serif';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/schibsted-grotesk';
+import { person, built, research, events, elsewhere, alsoBuilt, meta } from '../data/content';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adam Zeraiki</title>
+    <meta name="description" content={meta.description} />
+    <meta name="theme-color" content="#2a2350" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:global>
+      :root { --ink: #24365a; --paper: #fff8ee; --dusk: #2a2350; --butter: #ffe38f; --lilac: #b7a6ff; --s: 'Young Serif', Georgia, serif; --b: 'Instrument Sans Variable', system-ui, sans-serif; }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body { margin: 0; font: 400 1.0625rem/1.6 var(--b); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+        background: radial-gradient(120% 90% at 70% 30%, #f6d7c3 0%, #d9c3ec 45%, #8f86c9 100%) fixed; }
+      a { color: inherit; }
+      :focus-visible { outline: 3px solid var(--dusk); outline-offset: 3px; }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      #room { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
+      .night { position: fixed; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 70% 30%, #3b3470 0%, #1f1a40 60%, #110e26 100%); opacity: 0; transition: opacity .2s linear; }
+      #tip { position: fixed; left: 0; top: 0; z-index: 30; padding: 6px 12px; border-radius: 999px; background: var(--paper); color: var(--ink); font: 600 .9rem var(--b); box-shadow: 0 10px 24px -12px rgba(36,54,90,.6); opacity: 0; pointer-events: none; transition: opacity .15s; white-space: nowrap; }
+      #tip.on { opacity: 1; }
+
+      .top { position: fixed; z-index: 20; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+      .top a { pointer-events: auto; text-decoration: none; }
+      .brand { font: 400 1.15rem var(--s); background: var(--paper); padding: 8px 16px; border-radius: 999px; box-shadow: 0 10px 30px -18px rgba(36,54,90,.6); }
+      .top nav { display: flex; gap: 4px; background: var(--paper); padding: 5px; border-radius: 999px; box-shadow: 0 10px 30px -18px rgba(36,54,90,.6); }
+      .top nav a { padding: 6px 13px; border-radius: 999px; font-weight: 600; font-size: .92rem; }
+      .top nav a:hover { background: #f1e6d6; }
+
+      main { position: relative; z-index: 2; pointer-events: none; }
+      .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 5vw 7vh; }
+      .hero h1 { font: 400 clamp(3.6rem, 9vw, 9rem)/0.9 var(--s); margin: 0; letter-spacing: -0.02em; color: var(--ink); max-width: 7ch; text-shadow: 0 0 28px rgba(232,220,245,.9), 0 0 60px rgba(232,220,245,.6); }
+      .hero p { text-shadow: 0 0 14px rgba(232,220,245,.95), 0 0 30px rgba(232,220,245,.8); }
+      .hero p { max-width: 38ch; margin: 18px 0 0; font-size: 1.15rem; }
+      .hero .hint { font-size: .9rem; opacity: .7; margin-top: 12px; }
+      .station { min-height: 130vh; padding: 20vh 5vw; display: flex; align-items: flex-start; }
+      .card { pointer-events: auto; width: min(460px, 38vw); background: var(--paper); border-radius: 22px; padding: 28px 28px 30px; box-shadow: 0 30px 60px -36px rgba(36,54,90,.65); }
+      .where { font: 600 .82rem var(--b); color: #7a6aa8; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+      .where::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lilac); }
+      h2 { font: 400 clamp(2rem, 3.2vw, 2.8rem)/1.02 var(--s); margin: 0 0 18px; }
+      .item { padding: 14px 0; border-top: 1px solid #eadfcd; }
+      .item h3 { font: 600 1.12rem/1.25 var(--b); margin: 0; }
+      .item .when { font-size: .86rem; color: #6c7590; margin: 2px 0 6px; }
+      .item p { margin: 0; font-size: .98rem; }
+      .item a { font-weight: 600; font-size: .92rem; }
+      .stats { display: flex; gap: 22px; margin: 10px 0 6px; flex-wrap: wrap; }
+      .stats b { display: block; font: 400 1.7rem/1 var(--s); }
+      .stats span { font-size: .78rem; color: #6c7590; }
+      .big { font: 400 1.5rem/1.1 var(--s); margin: 4px 0 6px; color: #5a49a8; }
+      .also { font-size: .92rem; color: #6c7590; margin: 12px 0 0; }
+      .email { display: inline-block; font: 400 clamp(1.15rem, 1.7vw, 1.55rem)/1.1 var(--s); text-decoration: none; border-bottom: 3px solid var(--butter); overflow-wrap: anywhere; margin-top: 6px; }
+      .socials { display: flex; gap: 18px; margin-top: 16px; font-weight: 600; }
+      footer { position: relative; z-index: 2; padding: 0 5vw 24px; font-size: .85rem; color: #fff; opacity: .8; }
+
+      @media (max-width: 759px) {
+        .top nav { display: none; }
+        .hero { padding-bottom: 5vh; }
+        .station { min-height: 140vh; padding: 52vh 14px 10vh; }
+        .card { width: 100%; padding: 22px 20px 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="night" id="night" aria-hidden="true"></div>
+    <canvas id="room" aria-hidden="true"></canvas>
+    <div id="tip" aria-hidden="true"></div>
+    <header class="top">
+      <a class="brand" href="#top">Adam Zeraiki</a>
+      <nav aria-label="Sections"><a href="#built">Desk</a><a href="#research">Board</a><a href="#events">Shelf</a><a href="#elsewhere">Table</a><a href="#contact">Window</a></nav>
+    </header>
+    <main>
+      <section class="hero" id="top">
+        <h1>Adam Zeraiki</h1>
+        <p>{person.oneLiner} {person.school}.</p>
+        <p class="hint" aria-hidden="true">Scroll to walk round the room. Click anything on the shelves.</p>
+      </section>
+
+      <section class="station" id="built" data-station>
+        <div class="card">
+          <p class="where">At the desk</p>
+          <h2>Things I’ve built</h2>
+          {built.map((b) => (
+            <div class="item"><h3>{b.title}</h3><p class="when">{b.when}</p><p>{b.body}</p>{b.link && <a href={b.link.href}>{b.link.text}</a>}</div>
+          ))}
+          <p class="also">{alsoBuilt}</p>
+        </div>
+      </section>
+
+      <section class="station" id="research" data-station>
+        <div class="card">
+          <p class="where">On the board</p>
+          <h2>Research</h2>
+          {research.map((r) => (
+            <div class="item">
+              <h3>{r.title}</h3><p class="when">{r.when}</p>
+              {r.stats && <div class="stats">{r.stats.map(([n, l]) => <div><b>{n}</b><span>{l}</span></div>)}</div>}
+              <p>{r.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="station" id="events" data-station>
+        <div class="card">
+          <p class="where">On the shelf</p>
+          <h2>Rooms full of builders</h2>
+          {person.roles.map((r) => <div class="item"><p>{r}</p></div>)}
+          {events.map((e) => (
+            <div class="item"><h3>{e.title}</h3><p class="when">{e.when}</p>{e.big && <p class="big">{e.big}</p>}<p>{e.body}</p></div>
+          ))}
+        </div>
+      </section>
+
+      <section class="station" id="elsewhere" data-station>
+        <div class="card">
+          <p class="where">At the side table</p>
+          <h2>Elsewhere</h2>
+          {elsewhere.map((x) => (
+            <div class="item"><h3>{x.link ? <a href={x.link}>{x.title}</a> : x.title}</h3><p>{x.body}</p></div>
+          ))}
+        </div>
+      </section>
+
+      <section class="station" id="contact" data-station>
+        <div class="card">
+          <p class="where">By the window</p>
+          <h2>Say hello</h2>
+          <p>Projects, research, hackathons, or a game of chess.</p>
+          <a class="email" href={`mailto:${person.email}`}>{person.email}</a>
+          <div class="socials"><a href={person.links.linkedin}>LinkedIn</a><a href={person.links.github}>GitHub</a></div>
+        </div>
+      </section>
+    </main>
+    <footer>Every object in the room is modelled in code with three.js. © 2026 Adam Zeraiki</footer>
+    <script>
+      import { start } from '../directions/room/main';
+      start();
+      // Page background follows the lamp: dusk to night
+      const night = document.getElementById('night')!;
+      const tick = () => {
+        const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        night.style.opacity = String(Math.min(1, Math.max(0, (p - 0.3) / 0.6)));
+        requestAnimationFrame(tick);
+      };
+      tick();
+    </script>
+  </body>
+</html>

@@ -9,7 +9,14 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.0",
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
     "@fontsource-variable/schibsted-grotesk": "^5.3.0",
+    "@fontsource-variable/syne": "^5.3.0",
+    "@fontsource/fragment-mono": "^5.3.0",
+    "@fontsource/titillium-web": "^5.3.0",
+    "@fontsource/young-serif": "^5.3.0",
     "astro": "^7.4.13",
     "three": "^0.187.0"
   },
