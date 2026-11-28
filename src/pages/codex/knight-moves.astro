@@ -1,0 +1,157 @@
+---
+import { person, built, alsoBuilt, research, events, elsewhere, meta } from '../../data/content';
+import stylesheet from '../../codex/knight-moves/page.css?raw';
+import barlow from '../../codex/knight-moves/barlow-condensed.woff2?inline';
+import fontLicense from '../../codex/knight-moves/OFL.txt?raw';
+import chess from '../../codex/knight-moves/board.js?raw';
+
+const font = '@font-face{font-family:Barlow Condensed;src:url(' + barlow + ') format("woff2");font-weight:800;font-style:italic;font-display:swap}';
+const styles = [font, stylesheet, '/*\n' + fontLicense + '\n*/'].join('\n');
+const chapters = [
+  { id: 'builds', title: 'Built', items: built },
+  { id: 'research', title: 'Research', items: research },
+  { id: 'gatherings', title: 'Gatherings', items: events },
+];
+const ranks = [8, 7, 6, 5, 4, 3, 2, 1];
+const files = [...'abcdefgh'];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={meta.description} />
+    <meta name="theme-color" content="#2337cc" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>Knight Moves | {person.name}</title>
+    <style is:inline set:html={styles}></style>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="mast wrap">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"></span>{person.name}</a>
+      <nav aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="#research">Research</a>
+        <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" data-knight-game aria-labelledby="hero-title">
+        <div class="poster">
+          <p class="puzzle-label"><span aria-hidden="true"></span> Chess puzzle</p>
+          <h1 id="hero-title"><span>Knight</span> <span>moves<span class="punct">.</span></span></h1>
+          <p id="puzzle-instructions" class="instructions">A knight moves in an L. Use the marked moves to reach the target.</p>
+          <div class="scorecard" aria-label="Puzzle score">
+            <div><span>Route</span><strong data-route>b1 → g8</strong></div>
+            <div><span>Best possible</span><strong data-best>4 moves</strong></div>
+          </div>
+          <p class="sr-only" id="board-keys">Use the arrow keys to navigate the board, then press Enter or Space to move.</p>
+        </div>
+
+        <figure class="game" aria-label="Knight move puzzle">
+          <figcaption class="game-top">
+            <span><span class="game-dot" aria-hidden="true"></span> Knight route</span>
+            <strong data-move-count>0 moves</strong>
+          </figcaption>
+          <div class="board-shell">
+            <div class="rank-labels" aria-hidden="true">{ranks.map(rank => <span>{rank}</span>)}</div>
+            <div class="board-space">
+              <div class="board" role="grid" aria-label="Chessboard" aria-describedby="puzzle-instructions board-keys">
+                {ranks.map((rank, row) => (
+                  <div role="row" class="board-row">
+                    {files.map((file, column) => {
+                      const square = file + rank;
+                      return (
+                        <div role="gridcell" class:list={['cell', (row + column) % 2 && 'cell-dark']}>
+                          <button type="button" data-square={square} data-target={square === 'g8' || undefined} aria-label={square} tabindex={square === 'b1' ? 0 : -1}>
+                            <span class="square-point" aria-hidden="true"></span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+              <canvas data-trail aria-hidden="true"></canvas>
+            </div>
+            <div class="file-labels" aria-hidden="true">{files.map(file => <span>{file}</span>)}</div>
+          </div>
+          <p class="game-status" data-game-status aria-live="polite">Your knight is on b1. Pick a marked square to move.</p>
+          <div class="game-actions">
+            <button type="button" data-hint>Hint</button>
+            <button type="button" data-undo aria-disabled="true">Undo</button>
+            <button type="button" data-reset>Reset</button>
+            <button type="button" data-next>New puzzle <span aria-hidden="true">↗</span></button>
+          </div>
+          <noscript><p class="game-status">Enable JavaScript to play the puzzle.</p></noscript>
+        </figure>
+      </section>
+
+      <section id="work" class="scorebook" aria-labelledby="work-title">
+        <div class="wrap scorebook-in">
+          <aside class="profile">
+            <p class="micro">The portfolio</p>
+            <h2 id="work-title">{person.first}<br/>{person.last}</h2>
+            <p>{person.oneLiner}</p>
+            <p class="micro affiliation">{person.school}</p>
+            <div class="jump-links" aria-label="Jump to section">
+              {chapters.map(chapter => <a href={'#' + chapter.id}>{chapter.title} <span aria-hidden="true">↘</span></a>)}
+            </div>
+          </aside>
+
+          <div class="chapters">
+            {chapters.map(chapter => (
+              <section id={chapter.id} aria-labelledby={chapter.id + '-title'} class="chapter">
+                <h3 id={chapter.id + '-title'}>{chapter.title}</h3>
+                {chapter.items.map((item, index) => (
+                  <details id={item.id} open={index === 0}>
+                    <summary><span>{item.title}</span><span class="more" aria-hidden="true"></span></summary>
+                    <div class="detail-body">
+                      <p class="micro">{item.when}</p>
+                      <p>{item.body}</p>
+                      {item.link && <a href={item.link.href}>{item.link.text} <span aria-hidden="true">↗</span></a>}
+                      {item.stats && (
+                        <dl class="detail-stats">
+                          {item.stats.map(([value, label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+                        </dl>
+                      )}
+                    </div>
+                  </details>
+                ))}
+                {chapter.id === 'builds' && <p class="micro aside-note">{alsoBuilt}</p>}
+                {chapter.id === 'gatherings' && <ul class="roles">{person.roles.map(role => <li>{role}</li>)}</ul>}
+              </section>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="offboard wrap" aria-labelledby="offboard-title">
+        <h2 id="offboard-title">Off the board<span class="punct">.</span></h2>
+        <div class="offboard-content">
+          <div>
+            <h3>In progress</h3>
+            <ul>{person.now.map(item => <li>{item}</li>)}</ul>
+          </div>
+          <dl>{elsewhere.map(item => <div><dt>{item.link ? <a href={item.link}>{item.title} <span aria-hidden="true">↗</span></a> : item.title}</dt><dd>{item.body}</dd></div>)}</dl>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact" class="contact">
+      <div class="wrap contact-in">
+        <h2>Your move.</h2>
+        <div class="contact-links">
+          <a href={'mailto:' + person.email}>{person.email} <span aria-hidden="true">↗</span></a>
+          <a href={person.links.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href={person.links.github}>GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="signature micro"><span>{person.name}</span><a href="#main">Back to top <span aria-hidden="true">↑</span></a></div>
+      </div>
+    </footer>
+    <script type="module" is:inline set:html={chess}></script>
+  </body>
+</html>
