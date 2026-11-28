@@ -333,6 +333,7 @@ export function start() {
     scene.add(leaf);
   }
 
+  (window as any).__room = { scene, cam };
   // Sizing
   let fw = 14;
   function resize() {

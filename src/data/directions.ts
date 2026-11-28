@@ -2,6 +2,7 @@
 export type Direction = { slug: string; title: string; by: 'Claude' | 'Codex'; idea: string };
 
 export const directions: Direction[] = [
+  { slug: '/', title: 'Studio (home page)', by: 'Claude', idea: 'Apple-style: photoreal objects burst out of the hero, then a Blender-rendered flythrough of his room plays as you scroll.' },
   { slug: '/specimen', title: 'Specimen', by: 'Claude', idea: 'A dark-field microscope: particles that become his name, a DNA helix, a network and a globe as you scroll.' },
   { slug: '/paddock', title: 'Paddock', by: 'Claude', idea: 'The site as F1 live timing: a timing tower, sector splits, and a car racing a circuit as you scroll.' },
   { slug: '/liquid', title: 'Liquid type', by: 'Claude', idea: 'Editorial and kinetic: his name melts under the cursor through a WebGL fluid shader.' },

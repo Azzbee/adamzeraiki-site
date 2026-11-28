@@ -1,0 +1,36 @@
+---
+import { directions } from '../data/directions';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adam Zeraiki: directions</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      body { margin: 0; font: 17px/1.5 system-ui, sans-serif; background: #0d0f14; color: #e9ecf2; }
+      main { max-width: 880px; margin: 0 auto; padding: 64px 24px; }
+      h1 { font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: -0.03em; margin: 0 0 8px; }
+      p.lede { color: #9aa3b5; margin: 0 0 40px; }
+      ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+      a { display: block; padding: 20px 22px; border-radius: 16px; background: #171a22; color: inherit; text-decoration: none; border: 1px solid #252a36; }
+      a:hover, a:focus-visible { border-color: #6f7cff; }
+      .t { font-weight: 700; font-size: 1.25rem; }
+      .by { font-size: .85rem; color: #9aa3b5; margin-left: 8px; }
+      .i { color: #b7bfcf; margin-top: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Pick a direction</h1>
+      <p class="lede">Each one is a complete version of the site with its own idea.</p>
+      <ul>
+        {directions.map((d) => (
+          <li><a href={d.slug}><span class="t">{d.title}</span><span class="by">by {d.by}</span><div class="i">{d.idea}</div></a></li>
+        ))}
+      </ul>
+    </main>
+  </body>
+</html>

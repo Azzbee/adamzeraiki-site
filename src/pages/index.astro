@@ -1,36 +1,264 @@
 ---
-import { directions } from '../data/directions';
+import '@fontsource-variable/hanken-grotesk';
+import { person, built, research, events, elsewhere, alsoBuilt, meta } from '../data/content';
+
+const FRAMES = 60;
+const o = (id: string) => `/studio/objects/${id}.png`;
+// [object, left, top, width] as % of the hero card; depth and outward direction drive the scroll burst
+const pops = [
+  { id: 'trophy', l: -6, t: -16, w: 19, d: 1.2, ox: -1, oy: -0.4, m: true },
+  { id: 'dna', l: 87, t: -22, w: 12, d: 1.5, ox: 1, oy: -0.6, m: true },
+  { id: 'chat', l: 28, t: -7, w: 10, d: 0.8, ox: 0, oy: -1, m: false },
+  { id: 'robot', l: 82, t: 30, w: 22, d: 1.4, ox: 1, oy: 0, m: true },
+  { id: 'knight', l: -9, t: 44, w: 15, d: 1.1, ox: -1, oy: 0.1, m: true },
+  { id: 'laptop', l: 6, t: 76, w: 24, d: 0.9, ox: -0.6, oy: 0.5, m: false },
+  { id: 'f1', l: 62, t: 80, w: 25, d: 1.3, ox: 0.7, oy: 0.6, m: true },
+  { id: 'globe', l: 41, t: 84, w: 12, d: 0.7, ox: 0, oy: 0.8, m: false },
+];
+const caps = [
+  { h: 'This is where it gets built.', p: 'Agents in production at L’Oréal. Alfred on WhatsApp and WeCom. A vision system running in a hospital in Lviv.' },
+  { h: 'The board.', p: 'Research on how language models teach, and models that predict how cells respond.' },
+  { h: 'The shelf.', p: 'Paris Builds, HackEurope, Hack Voodoo, Paper Club. Rooms full of builders.' },
+  { h: 'The side table.', p: 'Chess, Formula 1, and Mandarin flashcards.' },
+  { h: 'Paris, tonight.', p: 'Dubai and London are a flight away. Dublin next: exchange at UCD in spring 2027.' },
+];
+const tileArt: Record<string, string> = { loreal: 'robot', alfred: 'chat', surgical: 'scalpel', lattice: 'graph', peakly: 'phone', noura: 'pin' };
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Adam Zeraiki: directions</title>
-    <meta name="robots" content="noindex" />
+    <title>Adam Zeraiki</title>
+    <meta name="description" content={meta.description} />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <style>
-      body { margin: 0; font: 17px/1.5 system-ui, sans-serif; background: #0d0f14; color: #e9ecf2; }
-      main { max-width: 880px; margin: 0 auto; padding: 64px 24px; }
-      h1 { font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: -0.03em; margin: 0 0 8px; }
-      p.lede { color: #9aa3b5; margin: 0 0 40px; }
-      ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-      a { display: block; padding: 20px 22px; border-radius: 16px; background: #171a22; color: inherit; text-decoration: none; border: 1px solid #252a36; }
-      a:hover, a:focus-visible { border-color: #6f7cff; }
-      .t { font-weight: 700; font-size: 1.25rem; }
-      .by { font-size: .85rem; color: #9aa3b5; margin-left: 8px; }
-      .i { color: #b7bfcf; margin-top: 4px; }
+    <link rel="preload" as="image" href="/studio/seq/f001.jpg" />
+    <meta property="og:title" content="Adam Zeraiki" />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:image" content="https://adamzeraiki.vercel.app/studio/seq/f001.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:global>
+      :root { --f: 'Hanken Grotesk Variable', -apple-system, system-ui, sans-serif; --light: #f5f5f7; --mid: #86868b; --ink: #1d1d1f; }
+      * { box-sizing: border-box; }
+      html { background: #000; overflow-x: clip; }
+      body { margin: 0; font: 400 1.0625rem/1.5 var(--f); color: var(--light); -webkit-font-smoothing: antialiased; }
+      a { color: inherit; }
+      :focus-visible { outline: 3px solid #2997ff; outline-offset: 3px; border-radius: 6px; }
+
+      .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 48px; display: flex; align-items: center; justify-content: center; gap: 34px; font-size: .82rem; background: rgba(0,0,0,.72); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px); border-bottom: 1px solid rgba(255,255,255,.08); }
+      .nav a { text-decoration: none; color: #d2d2d7; }
+      .nav a:hover { color: #fff; }
+      .nav .me { font-weight: 700; color: #fff; }
+
+      .hero { padding: 96px 5vw 22vh; text-align: center; position: relative; }
+      h1 { margin: 0; font: 700 clamp(3.2rem, 9vw, 8.4rem)/0.95 var(--f); letter-spacing: -0.045em;
+        background: linear-gradient(180deg, #fff 30%, #9a9aa0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .sub { margin: 18px auto 0; max-width: 34ch; font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 1.3; color: #a1a1a6; font-weight: 500; }
+      .sub b { color: #f5f5f7; font-weight: 600; }
+
+      .stage { position: relative; width: min(1080px, 78vw, calc((100vh - 300px) * 16 / 9)); margin: 9vh auto 0; aspect-ratio: 16 / 9; }
+      .card { position: absolute; inset: 0; border-radius: clamp(20px, 3vw, 40px); overflow: hidden; background: #111; box-shadow: 0 60px 120px -40px rgba(120, 90, 220, .45); }
+      .card img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); transition: transform 2.4s cubic-bezier(.2,.8,.2,1); }
+      .loaded .card img { transform: scale(1); }
+      .card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+      .pop { position: absolute; z-index: 3; --tx: 0px; --ty: 0px; --rot: 0deg; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); pointer-events: none; }
+      .pop img { width: 100%; height: auto; display: block; filter: drop-shadow(0 30px 40px rgba(0,0,0,.55));
+        opacity: 0; transform: translate(var(--ix), var(--iy)) scale(.35); transition: transform 1.3s cubic-bezier(.16,1.3,.3,1), opacity .5s; transition-delay: var(--delay); }
+      .loaded .pop img { opacity: 1; transform: none; }
+      @media (prefers-reduced-motion: reduce) { .pop img, .card img { transition: none; } }
+
+      .seq { position: relative; height: 620vh; }
+      .seq-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+      #fly { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #0d0b18; }
+      .seq-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 45%), linear-gradient(0deg, rgba(0,0,0,.45), rgba(0,0,0,0) 35%); pointer-events: none; }
+      .cap { position: absolute; left: 6vw; bottom: 14vh; max-width: min(520px, 86vw); opacity: 0; transform: translateY(18px); transition: opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1); }
+      .cap.on { opacity: 1; transform: none; }
+      .cap h2 { margin: 0; font: 700 clamp(2.2rem, 4.6vw, 4rem)/1 var(--f); letter-spacing: -0.035em; }
+      .cap p { margin: 14px 0 0; font-size: clamp(1.05rem, 1.5vw, 1.3rem); color: #d2d2d7; line-height: 1.4; }
+      .seq-bar { position: absolute; left: 6vw; right: 6vw; bottom: 6vh; height: 2px; background: rgba(255,255,255,.18); border-radius: 2px; overflow: hidden; }
+      .seq-bar i { display: block; height: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+
+      .light { background: var(--light); color: var(--ink); }
+      .block { padding: clamp(90px, 12vw, 160px) 5vw; }
+      .head { max-width: 1080px; margin: 0 auto 50px; }
+      .head .eyebrow { font-weight: 600; color: var(--mid); font-size: 1.2rem; margin: 0 0 8px; }
+      .head h2 { margin: 0; font: 700 clamp(2.6rem, 6vw, 5rem)/1 var(--f); letter-spacing: -0.04em; }
+      .bento { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+      .tile { background: #fff; border-radius: 28px; padding: 30px 30px 32px; position: relative; overflow: visible; display: flex; flex-direction: column; justify-content: flex-end; min-height: 380px; }
+      .tile.w3 { grid-column: span 3; } .tile.w2 { grid-column: span 2; } .tile.w4 { grid-column: span 4; } .tile.w6 { grid-column: span 6; }
+      .tile .art { position: absolute; right: 18px; top: -34px; width: 46%; max-width: 260px; filter: drop-shadow(0 24px 30px rgba(0,0,0,.18)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+      .tile:hover .art { transform: translateY(-10px) rotate(-3deg) scale(1.04); }
+      @media (prefers-reduced-motion: reduce) { .tile .art { transition: none; } }
+      .tile h3 { margin: 0; font: 700 1.7rem/1.1 var(--f); letter-spacing: -0.025em; max-width: 14ch; }
+      .tile .when { margin: 6px 0 12px; color: var(--mid); font-weight: 600; font-size: .95rem; }
+      .tile p { margin: 0; color: #424245; font-size: 1rem; }
+      .tile a { margin-top: 12px; color: #0066cc; font-weight: 600; text-decoration: none; }
+      .tile a:hover { text-decoration: underline; }
+      .also { max-width: 1080px; margin: 26px auto 0; color: var(--mid); font-weight: 500; }
+
+      .dark-block { background: #000; }
+      .nums { max-width: 1080px; margin: 0 auto 60px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+      .nums div { background: #161617; border-radius: 28px; padding: 34px 30px; }
+      .nums b { display: block; font: 700 clamp(3.4rem, 7vw, 6rem)/1 var(--f); letter-spacing: -0.05em; background: linear-gradient(90deg, #b7a6ff, #6fd6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .nums span { color: #a1a1a6; font-weight: 600; }
+      .rlist { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+      .rlist article { background: #161617; border-radius: 28px; padding: 30px; position: relative; padding-top: 150px; }
+      .rlist img { position: absolute; top: -30px; left: 22px; width: 150px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.6)); }
+      .rlist h3 { margin: 0; font: 700 1.45rem/1.15 var(--f); letter-spacing: -0.02em; }
+      .rlist .when { color: #86868b; font-weight: 600; font-size: .92rem; margin: 6px 0 10px; }
+      .rlist p { margin: 0; color: #d2d2d7; }
+      .dark-block .head h2 { color: #f5f5f7; }
+
+      .feature { max-width: 1080px; margin: 0 auto 20px; background: #fff; border-radius: 32px; display: grid; grid-template-columns: 1fr 1.1fr; overflow: visible; }
+      .feature .vis { position: relative; min-height: 420px; }
+      .feature .vis img { position: absolute; left: 4%; top: -12%; width: 92%; filter: drop-shadow(0 40px 50px rgba(0,0,0,.25)); }
+      .feature .txt { padding: 44px; }
+      .feature .big { font: 700 clamp(3.4rem, 7vw, 6.4rem)/0.95 var(--f); letter-spacing: -0.05em; margin: 0 0 16px; background: linear-gradient(90deg, #ff8a5c, #e2489a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .feature h3 { margin: 0; font: 700 2rem/1 var(--f); letter-spacing: -0.03em; }
+      .feature .when { color: var(--mid); font-weight: 600; margin: 8px 0 14px; }
+      .feature dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 20px 0; }
+      .feature dt { font: 700 1.7rem/1 var(--f); letter-spacing: -0.03em; }
+      .feature dd { margin: 4px 0 0; color: var(--mid); font-size: .82rem; font-weight: 600; }
+      .roles { max-width: 1080px; margin: 0 auto 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .roles p { margin: 0; color: #424245; font-size: 1.12rem; }
+
+      .contact { text-align: center; }
+      .contact h2 { margin: 0; font: 700 clamp(2.8rem, 7vw, 6rem)/1 var(--f); letter-spacing: -0.045em; }
+      .contact p { color: #a1a1a6; font-size: 1.3rem; margin: 16px 0 30px; }
+      .btn { display: inline-block; background: #0071e3; color: #fff; text-decoration: none; padding: 14px 26px; border-radius: 999px; font-weight: 600; font-size: 1.05rem; }
+      .btn:hover { background: #0077ed; }
+      .socials { margin-top: 22px; display: flex; gap: 26px; justify-content: center; }
+      .socials a { color: #2997ff; text-decoration: none; font-weight: 600; }
+      footer { padding: 24px 5vw 40px; color: #6e6e73; font-size: .82rem; text-align: center; border-top: 1px solid #222; }
+
+      @media (max-width: 860px) {
+        .nav { gap: 14px; font-size: .78rem; }
+        .nav .hide-s { display: none; }
+        .stage { width: 88vw; margin-top: 12vh; aspect-ratio: 4 / 3.4; }
+        .pop.no-m { display: none; }
+        .bento { grid-template-columns: 1fr; }
+        .tile.w3, .tile.w2, .tile.w4, .tile.w6 { grid-column: auto; }
+        .tile { min-height: 0; padding-top: 170px; }
+        .tile .art { width: 150px; top: -26px; right: 16px; }
+        .nums, .rlist, .roles { grid-template-columns: 1fr; }
+        .rlist { gap: 50px; }
+        .feature { grid-template-columns: 1fr; }
+        .feature .vis { min-height: 280px; }
+        .feature dl { grid-template-columns: 1fr 1fr; }
+        .seq { height: 520vh; }
+        .cap { bottom: 12vh; }
+      }
     </style>
   </head>
   <body>
-    <main>
-      <h1>Pick a direction</h1>
-      <p class="lede">Each one is a complete version of the site with its own idea.</p>
-      <ul>
-        {directions.map((d) => (
-          <li><a href={d.slug}><span class="t">{d.title}</span><span class="by">by {d.by}</span><div class="i">{d.idea}</div></a></li>
+    <nav class="nav" aria-label="Sections">
+      <a class="me" href="#top">Adam Zeraiki</a>
+      <a href="#room" class="hide-s">The room</a><a href="#built">Built</a><a href="#research">Research</a><a href="#events" class="hide-s">Events</a><a href="#contact">Contact</a>
+    </nav>
+
+    <header class="hero" id="top">
+      <h1>Adam Zeraiki.</h1>
+      <p class="sub"><b>Builds AI. Runs hackathons.</b> Researches how models teach and how cells respond.</p>
+      <div class="stage">
+        <div class="card"><img src="/studio/seq/f001.jpg" alt="A rendered model of Adam’s room at sunset: desk, research board, trophy shelf and chess table." /></div>
+        {pops.map((p, i) => (
+          <div class={`pop${p.m ? '' : ' no-m'}`} data-depth={p.d} data-ox={p.ox} data-oy={p.oy}
+            style={`left:${p.l}%;top:${p.t}%;width:${p.w}%;--ix:${(50 - p.l - p.w / 2) * 2}%;--iy:${(50 - p.t) * 2}%;--delay:${0.35 + i * 0.08}s`}>
+            <img src={o(p.id)} alt="" />
+          </div>
         ))}
-      </ul>
-    </main>
+      </div>
+    </header>
+
+    <section class="seq" id="room" aria-label="A flythrough of the room">
+      <div class="seq-pin">
+        <canvas id="fly" aria-hidden="true"></canvas>
+        <div class="seq-shade" aria-hidden="true"></div>
+        {caps.map((c) => (<div class="cap"><h2>{c.h}</h2><p>{c.p}</p></div>))}
+        <div class="seq-bar" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <section class="light block" id="built">
+      <div class="head"><p class="eyebrow">Built</p><h2>Software that runs somewhere real.</h2></div>
+      <div class="bento">
+        {built.map((b, i) => (
+          <article class={`tile ${['w4', 'w2', 'w3', 'w3', 'w2', 'w4'][i]}`}>
+            <img class="art" src={o(tileArt[b.id])} alt="" loading="lazy" />
+            <h3>{b.title}</h3>
+            <p class="when">{b.when}</p>
+            <p>{b.body}</p>
+            {b.link && <a href={b.link.href}>{b.link.text}</a>}
+          </article>
+        ))}
+      </div>
+      <p class="also">{alsoBuilt}</p>
+    </section>
+
+    <section class="dark-block block" id="research">
+      <div class="head"><p class="eyebrow">Research</p><h2>How models teach. How cells respond.</h2></div>
+      <div class="nums">{research[0].stats!.map(([n, l]) => <div><b>{n}</b><span>{l}</span></div>)}</div>
+      <div class="rlist">
+        {research.map((r) => (
+          <article>
+            <img src={o(r.object)} alt="" loading="lazy" />
+            <h3>{r.title}</h3><p class="when">{r.when}</p><p>{r.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="light block" id="events">
+      <div class="head"><p class="eyebrow">Events</p><h2>Rooms full of builders.</h2></div>
+      <div class="roles">{person.roles.map((r) => <p>{r}</p>)}</div>
+      <article class="feature">
+        <div class="vis"><img src={o('trophy')} alt="" loading="lazy" /></div>
+        <div class="txt">
+          <p class="big">36 hours.</p>
+          <h3>{events[0].title}</h3>
+          <p class="when">{events[0].when}</p>
+          <dl>{events[0].stats!.map(([n, l]) => <div><dt>{n}</dt><dd>{l}</dd></div>)}</dl>
+          <p style="margin:0;color:#424245">{events[0].body}</p>
+        </div>
+      </article>
+      <div class="bento" style="margin-top:60px">
+        {events.slice(1).map((e) => (
+          <article class="tile w2">
+            <img class="art" src={o(e.object)} alt="" loading="lazy" />
+            <h3>{e.title}</h3><p class="when">{e.when}</p><p>{e.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="light block" id="elsewhere" style="padding-top:0">
+      <div class="head"><p class="eyebrow">Elsewhere</p><h2>Off the clock.</h2></div>
+      <div class="bento">
+        {elsewhere.map((x) => (
+          <article class="tile w3" style="min-height:300px">
+            <img class="art" src={o(x.object)} alt="" loading="lazy" />
+            <h3>{x.link ? <a href={x.link} style="color:inherit;margin:0">{x.title}</a> : x.title}</h3>
+            <p style="margin-top:8px">{x.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="block contact" id="contact">
+      <h2>Say hello.</h2>
+      <p>Projects, research, hackathons, or a game of chess.</p>
+      <a class="btn" href={`mailto:${person.email}`}>{person.email}</a>
+      <div class="socials"><a href={person.links.linkedin}>LinkedIn</a><a href={person.links.github}>GitHub</a></div>
+    </section>
+    <footer>Every object and every frame of the room was modelled in code and rendered in Blender Cycles. © 2026 Adam Zeraiki</footer>
+
+    <script define:vars={{ FRAMES }}>
+      window.__FRAMES = FRAMES;
+    </script>
+    <script>
+      import { start } from '../directions/studio/main';
+      start((window as any).__FRAMES);
+    </script>
   </body>
 </html>
