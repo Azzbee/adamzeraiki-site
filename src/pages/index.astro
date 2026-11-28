@@ -1,9 +1,15 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
+import fs from 'node:fs';
+import path from 'node:path';
 import { person, built, research, events, elsewhere, alsoBuilt, meta } from '../data/content';
 
-const FRAMES = 60;
-const o = (id: string) => `/studio/objects/${id}.png`;
+// Media: AI-generated renders and video frames (public/ai/) take priority over the Blender ones (public/studio/).
+const pub = (...p: string[]) => path.join(process.cwd(), 'public', ...p);
+const o = (id: string) => (fs.existsSync(pub('ai', 'objects', `${id}.png`)) ? `/ai/objects/${id}.png` : `/studio/objects/${id}.png`);
+const seqDir = fs.existsSync(pub('ai', 'seq')) && fs.readdirSync(pub('ai', 'seq')).length > 10 ? 'ai/seq' : 'studio/seq';
+const SEQ = fs.readdirSync(pub(...seqDir.split('/'))).filter((f) => /\.(jpe?g|webp)$/.test(f)).sort().map((f) => `/${seqDir}/${f}`);
+const FRAMES = SEQ.length;
 // [object, left, top, width] as % of the hero card; depth and outward direction drive the scroll burst
 const pops = [
   { id: 'trophy', l: -6, t: -16, w: 19, d: 1.2, ox: -1, oy: -0.4, m: true },
@@ -33,10 +39,10 @@ const tileArt: Record<string, string> = { loreal: 'robot', alfred: 'chat', surgi
     <meta name="description" content={meta.description} />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" as="image" href="/studio/seq/f001.jpg" />
+    <link rel="preload" as="image" href={SEQ[0]} />
     <meta property="og:title" content="Adam Zeraiki" />
     <meta property="og:description" content={meta.description} />
-    <meta property="og:image" content="https://adamzeraiki.vercel.app/studio/seq/f001.jpg" />
+    <meta property="og:image" content={`https://adamzeraiki.vercel.app${SEQ[0]}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <style is:global>
       :root { --f: 'Hanken Grotesk Variable', -apple-system, system-ui, sans-serif; --light: #f5f5f7; --mid: #86868b; --ink: #1d1d1f; }
@@ -161,7 +167,7 @@ const tileArt: Record<string, string> = { loreal: 'robot', alfred: 'chat', surgi
       <h1>Adam Zeraiki.</h1>
       <p class="sub"><b>Builds AI. Runs hackathons.</b> Researches how models teach and how cells respond.</p>
       <div class="stage">
-        <div class="card"><img src="/studio/seq/f001.jpg" alt="A rendered model of Adam’s room at sunset: desk, research board, trophy shelf and chess table." /></div>
+        <div class="card"><img src={SEQ[0]} alt="A rendered model of Adam’s room at sunset: desk, research board, trophy shelf and chess table." /></div>
         {pops.map((p, i) => (
           <div class={`pop${p.m ? '' : ' no-m'}`} data-depth={p.d} data-ox={p.ox} data-oy={p.oy}
             style={`left:${p.l}%;top:${p.t}%;width:${p.w}%;--ix:${(50 - p.l - p.w / 2) * 2}%;--iy:${(50 - p.t) * 2}%;--delay:${0.35 + i * 0.08}s`}>
@@ -253,12 +259,12 @@ const tileArt: Record<string, string> = { loreal: 'robot', alfred: 'chat', surgi
     </section>
     <footer>Every object and every frame of the room was modelled in code and rendered in Blender Cycles. © 2026 Adam Zeraiki</footer>
 
-    <script define:vars={{ FRAMES }}>
-      window.__FRAMES = FRAMES;
+    <script define:vars={{ SEQ }}>
+      window.__SEQ = SEQ;
     </script>
     <script>
       import { start } from '../directions/studio/main';
-      start((window as any).__FRAMES);
+      start((window as any).__SEQ);
     </script>
   </body>
 </html>

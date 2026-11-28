@@ -4,7 +4,8 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
 
-export function start(frameCount: number) {
+export function start(seq: string[]) {
+  const frameCount = seq.length;
   // Hero: pop-out objects
   const hero = document.querySelector<HTMLElement>('.hero');
   const pops = [...document.querySelectorAll<HTMLElement>('.pop')];
@@ -22,7 +23,7 @@ export function start(frameCount: number) {
   const frames: (HTMLImageElement | null)[] = new Array(frameCount).fill(null);
   const caps = [...document.querySelectorAll<HTMLElement>('.cap')];
   const bar = document.querySelector<HTMLElement>('.seq-bar i');
-  const src = (i: number) => `/studio/seq/f${String(i * 2 + 1).padStart(3, '0')}.jpg`;
+  const src = (i: number) => seq[i];
   // Load the first frame, then the rest in an order that fills gaps evenly
   const order: number[] = [];
   for (let step = 32; step >= 1; step = Math.floor(step / 2)) for (let i = 0; i < frameCount; i += step) if (!order.includes(i)) order.push(i);
