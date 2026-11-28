@@ -10,6 +10,14 @@ const o = (id: string) => (fs.existsSync(pub('ai', 'objects', `${id}.png`)) ? `/
 const seqDir = fs.existsSync(pub('ai', 'seq')) && fs.readdirSync(pub('ai', 'seq')).length > 10 ? 'ai/seq' : 'studio/seq';
 const SEQ = fs.readdirSync(pub(...seqDir.split('/'))).filter((f) => /\.(jpe?g|webp)$/.test(f)).sort().map((f) => `/${seqDir}/${f}`);
 const FRAMES = SEQ.length;
+// Photoreal scene stills, if present, replace the Blender film with a zoom-through.
+// fx, fy: where the camera pushes in before dissolving to the next scene.
+const SCENE_FOCUS: Record<string, [number, number]> = { wide: [0.42, 0.56], desk: [0.22, 0.12], board: [0.5, 0.06], shelf: [0.26, 0.3], chess: [0.86, 0.14], window: [0.62, 0.42] };
+const sceneFile = (n: string) => ['jpg', 'png', 'webp'].map((e) => `${n}.${e}`).find((f) => fs.existsSync(pub('ai', 'scenes', f)));
+const SCENES = Object.keys(SCENE_FOCUS).every((n) => sceneFile(n))
+  ? Object.entries(SCENE_FOCUS).map(([n, [fx, fy]]) => ({ src: `/ai/scenes/${sceneFile(n)}`, fx, fy }))
+  : null;
+const HERO_IMG = SCENES ? SCENES[0].src : SEQ[0];
 // [object, left, top, width] as % of the hero card; depth and outward direction drive the scroll burst
 const pops = [
   { id: 'trophy', l: -6, t: -16, w: 19, d: 1.2, ox: -1, oy: -0.4, m: true },
@@ -25,7 +33,7 @@ const caps = [
   { h: 'This is where it gets built.', p: 'Agents in production at L’Oréal. Alfred on WhatsApp and WeCom. A vision system running in a hospital in Lviv.' },
   { h: 'The board.', p: 'Research on how language models teach, and models that predict how cells respond.' },
   { h: 'The shelf.', p: 'Paris Builds, HackEurope, Hack Voodoo, Paper Club. Rooms full of builders.' },
-  { h: 'The side table.', p: 'Chess, Formula 1, and Mandarin flashcards.' },
+  { h: 'The side table.', p: 'Chess, mid-game. Ask me for one.' },
   { h: 'Paris, tonight.', p: 'Dubai and London are a flight away. Dublin next: exchange at UCD in spring 2027.' },
 ];
 const tileArt: Record<string, string> = { loreal: 'robot', alfred: 'chat', surgical: 'scalpel', lattice: 'graph', peakly: 'phone', noura: 'pin' };
@@ -39,7 +47,7 @@ const tileArt: Record<string, string> = { loreal: 'robot', alfred: 'chat', surgi
     <meta name="description" content={meta.description} />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" as="image" href={SEQ[0]} />
+    <link rel="preload" as="image" href={HERO_IMG} />
     <meta property="og:title" content="Adam Zeraiki" />
     <meta property="og:description" content={meta.description} />
     <meta property="og:image" content={`https://adamzeraiki.vercel.app${SEQ[0]}`} />
@@ -167,7 +175,7 @@ const tileArt: Record<string, string> = { loreal: 'robot', alfred: 'chat', surgi
       <h1>Adam Zeraiki.</h1>
       <p class="sub"><b>Builds AI. Runs hackathons.</b> Researches how models teach and how cells respond.</p>
       <div class="stage">
-        <div class="card"><img src={SEQ[0]} alt="A rendered model of Adam’s room at sunset: desk, research board, trophy shelf and chess table." /></div>
+        <div class="card"><img src={HERO_IMG} alt="A room at golden hour: desk with laptop and lamp, cork board of research papers, trophy shelf, chess table and a window over Paris." /></div>
         {pops.map((p, i) => (
           <div class={`pop${p.m ? '' : ' no-m'}`} data-depth={p.d} data-ox={p.ox} data-oy={p.oy}
             style={`left:${p.l}%;top:${p.t}%;width:${p.w}%;--ix:${(50 - p.l - p.w / 2) * 2}%;--iy:${(50 - p.t) * 2}%;--delay:${0.35 + i * 0.08}s`}>
@@ -257,14 +265,17 @@ const tileArt: Record<string, string> = { loreal: 'robot', alfred: 'chat', surgi
       <a class="btn" href={`mailto:${person.email}`}>{person.email}</a>
       <div class="socials"><a href={person.links.linkedin}>LinkedIn</a><a href={person.links.github}>GitHub</a></div>
     </section>
-    <footer>Every object and every frame of the room was modelled in code and rendered in Blender Cycles. © 2026 Adam Zeraiki</footer>
+    <footer>Objects and room images generated with GPT Image via Codex; site built with Astro. © 2026 Adam Zeraiki</footer>
 
-    <script define:vars={{ SEQ }}>
+    <script define:vars={{ SEQ, SCENES }}>
       window.__SEQ = SEQ;
+      window.__SCENES = SCENES;
     </script>
     <script>
-      import { start } from '../directions/studio/main';
-      start((window as any).__SEQ);
+      import { start, zoomThrough } from '../directions/studio/main';
+      const scenes = (window as any).__SCENES;
+      start(scenes ? [] : (window as any).__SEQ);
+      if (scenes) zoomThrough(scenes);
     </script>
   </body>
 </html>
