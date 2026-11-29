@@ -1,3 +1,4 @@
+import type { FilmVariant } from '../../data/film';
 // Studio: objects that burst out of the hero card, then a Cycles-rendered flythrough of the
 // room scrubbed by scroll (blending neighbouring frames so it stays smooth).
 
@@ -196,6 +197,95 @@ export function zoomThrough(scenes: Scene[]) {
       if (bar) bar.style.transform = `scaleX(${p})`;
     }
     requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// Film: a real generated video, scrubbed by scroll from sprite sheets.
+// Consecutive frames are blended by the fractional position, and shot changes (cuts) get a
+// short dissolve so the scrub never jumps. Calls onFail if the first sheet cannot load.
+export function playFilm(v: { wide: FilmVariant; tall: FilmVariant }, onFail: () => void) {
+  const sec = document.querySelector<HTMLElement>('.seq');
+  const canvas = document.getElementById('fly') as HTMLCanvasElement;
+  if (!sec || !canvas) return;
+  const ctx = canvas.getContext('2d')!;
+  const caps = [...document.querySelectorAll<HTMLElement>('.cap')];
+  const bar = document.querySelector<HTMLElement>('.seq-bar i');
+  let F: FilmVariant = innerWidth / innerHeight < 0.85 ? v.tall : v.wide;
+  let sheets: (HTMLImageElement | null)[] = [];
+  let failed = false;
+  function load() {
+    sheets = F.sheets.map(() => null);
+    const order = F.sheets.map((_, i) => i);
+    let next = 0;
+    const one = () => {
+      if (next >= order.length) return;
+      const i = order[next++];
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.decoding = 'async';
+      im.onload = () => { sheets[i] = im; one(); };
+      im.onerror = () => { if (i === 0 && !failed) { failed = true; onFail(); } else one(); };
+      im.src = F.sheets[i];
+    };
+    one(); one(); // two at a time, in order
+  }
+  load();
+  setTimeout(() => { if (!sheets[0] && !failed) { failed = true; onFail(); } }, 12000);
+
+  function size() {
+    const dpr = Math.min(devicePixelRatio, 2);
+    canvas.width = Math.floor(innerWidth * dpr);
+    canvas.height = Math.floor(innerHeight * dpr);
+    const want = innerWidth / innerHeight < 0.85 ? v.tall : v.wide;
+    if (want !== F) { F = want; load(); }
+  }
+  size();
+  addEventListener('resize', size);
+  const per = () => F.cols * F.rows;
+  function have(k: number) { return !!sheets[Math.floor(k / per())]; }
+  function blit(k: number, a: number) {
+    const s = sheets[Math.floor(k / per())];
+    if (!s) return false;
+    const c = k % per();
+    const sx = (c % F.cols) * F.fw, sy = Math.floor(c / F.cols) * F.fh;
+    const cw = canvas.width, ch = canvas.height;
+    const sc = Math.max(cw / F.fw, ch / F.fh);
+    const w = F.fw * sc, h = F.fh * sc;
+    ctx.globalAlpha = a;
+    ctx.drawImage(s, sx, sy, F.fw, F.fh, (cw - w) / 2, (ch - h) / 2, w, h);
+    return true;
+  }
+  const ease = (x: number) => x * x * (3 - 2 * x);
+  let p = 0;
+  function frame() {
+    const r = sec!.getBoundingClientRect();
+    const span = r.height - innerHeight;
+    const target = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
+    p += (target - p) * (reduced ? 1 : 0.12);
+    if (r.bottom > 0 && r.top < innerHeight && !failed) {
+      const N = F.frames;
+      const f = p * (N - 1);
+      let a = Math.floor(f), b = Math.min(N - 1, a + 1), m = f - a;
+      const W = 3; // frames held on each side of a cut while it dissolves
+      for (const k of F.cuts) {
+        if (f >= k - 1 - W && f <= k + W) { a = k - 1; b = k; m = ease((f - (k - 1 - W)) / (1 + 2 * W)); break; }
+      }
+      // fall back to the nearest frame that has loaded
+      while (a > 0 && !have(a)) a--;
+      if (!have(b)) { b = a; m = 0; }
+      if (have(a)) {
+        blit(a, 1);
+        if (m > 0.01 && b !== a) blit(b, m);
+        ctx.globalAlpha = 1;
+      }
+      caps.forEach((c, k) => {
+        const w = F.caps[k];
+        c.classList.toggle('on', !!w && p > w[0] && p < w[1]);
+      });
+      if (bar) bar.style.transform = `scaleX(${p})`;
+    }
+    if (!failed) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }

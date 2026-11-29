@@ -265,17 +265,19 @@ const tileArt: Record<string, string> = { loreal: 'robot', alfred: 'chat', surgi
       <a class="btn" href={`mailto:${person.email}`}>{person.email}</a>
       <div class="socials"><a href={person.links.linkedin}>LinkedIn</a><a href={person.links.github}>GitHub</a></div>
     </section>
-    <footer>Objects and room images generated with GPT Image via Codex; site built with Astro. © 2026 Adam Zeraiki</footer>
+    <footer>Objects and room images generated with GPT Image via Codex; the room film generated with Higgsfield (Seedance 2.5); site built with Astro. © 2026 Adam Zeraiki</footer>
 
     <script define:vars={{ SEQ, SCENES }}>
       window.__SEQ = SEQ;
       window.__SCENES = SCENES;
     </script>
     <script>
-      import { start, zoomThrough } from '../directions/studio/main';
+      import { start, zoomThrough, playFilm } from '../directions/studio/main';
+      import { film } from '../data/film';
       const scenes = (window as any).__SCENES;
-      start(scenes ? [] : (window as any).__SEQ);
-      if (scenes) zoomThrough(scenes);
+      start([]);
+      // The real fly-through film; if its frames cannot load, fall back to the still zoom-through
+      playFilm(film, () => (scenes ? zoomThrough(scenes) : start((window as any).__SEQ)));
     </script>
   </body>
 </html>
