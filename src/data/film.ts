@@ -18,7 +18,7 @@ export const film: { wide: FilmVariant; tall: FilmVariant } = {
       'dc33a4b0-f4e5-4266-9039-82f5383aca6b', 'c4727faf-703b-475c-b676-a121cb1a39d0', 'e228e50b-3ea0-482b-85db-4ae0a6c3bc33',
     ]),
     cols: 4, rows: 4, fw: 1280, fh: 720, frames: 144,
-    cuts: [22, 54, 96, 118],
+    cuts: [22, 54, 118],
     caps: [[0.16, 0.33], [0.36, 0.45], [0.47, 0.64], [0.68, 0.81], [0.85, 1.01]],
   },
   tall: {

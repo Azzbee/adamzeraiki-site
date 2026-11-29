@@ -211,7 +211,9 @@ export function playFilm(v: { wide: FilmVariant; tall: FilmVariant }, onFail: ()
   const ctx = canvas.getContext('2d')!;
   const caps = [...document.querySelectorAll<HTMLElement>('.cap')];
   const bar = document.querySelector<HTMLElement>('.seq-bar i');
-  let F: FilmVariant = innerWidth / innerHeight < 0.85 ? v.tall : v.wide;
+  const forceTall = new URLSearchParams(location.search).has('tall');
+  const pick = () => (forceTall || innerWidth / innerHeight < 0.85 ? v.tall : v.wide);
+  let F: FilmVariant = pick();
   let sheets: (HTMLImageElement | null)[] = [];
   let failed = false;
   function load() {
@@ -237,7 +239,7 @@ export function playFilm(v: { wide: FilmVariant; tall: FilmVariant }, onFail: ()
     const dpr = Math.min(devicePixelRatio, 2);
     canvas.width = Math.floor(innerWidth * dpr);
     canvas.height = Math.floor(innerHeight * dpr);
-    const want = innerWidth / innerHeight < 0.85 ? v.tall : v.wide;
+    const want = pick();
     if (want !== F) { F = want; load(); }
   }
   size();
@@ -267,10 +269,13 @@ export function playFilm(v: { wide: FilmVariant; tall: FilmVariant }, onFail: ()
       const N = F.frames;
       const f = p * (N - 1);
       let a = Math.floor(f), b = Math.min(N - 1, a + 1), m = f - a;
-      const W = 3; // frames held on each side of a cut while it dissolves
+      const W = 2; // frames held on each side of a cut while it dissolves
       for (const k of F.cuts) {
         if (f >= k - 1 - W && f <= k + W) { a = k - 1; b = k; m = ease((f - (k - 1 - W)) / (1 + 2 * W)); break; }
       }
+      // at rest, show a single clean frame rather than a blend
+      if (Math.abs(target - p) < 0.0004) m = m < 0.5 ? 0 : 1;
+      if (m >= 0.999) { a = b; m = 0; }
       // fall back to the nearest frame that has loaded
       while (a > 0 && !have(a)) a--;
       if (!have(b)) { b = a; m = 0; }
