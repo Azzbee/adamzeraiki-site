@@ -1,187 +1,276 @@
 ---
-import '@fontsource/martian-mono/400.css';
-import '@fontsource/martian-mono/500.css';
-import '@fontsource/noto-naskh-arabic/500.css';
-import '@fontsource/noto-sans-sc/500.css';
-import { person, built, research, events, elsewhere, meta } from '../data/content';
-
-// Every line below comes from content.ts, the verified source of facts.
-const B = Object.fromEntries(built.map((b) => [b.id, b]));
-const R = Object.fromEntries(research.map((b) => [b.id, b]));
-const E = Object.fromEntries(events.map((b) => [b.id, b]));
-const L = Object.fromEntries(elsewhere.map((b) => [b.id, b]));
-
-const entries = [
-  { id: 'alfred', verb: 'build', crumb: 'Alfred', object: 'chat', line: B.alfred.when, body: B.alfred.body },
-  { id: 'loreal', verb: 'build', crumb: 'agents at L’Oréal', object: 'robot', line: B.loreal.when, body: B.loreal.body },
-  { id: 'surgical', verb: 'build', crumb: 'surgical-tool recognition', object: 'scalpel', line: B.surgical.when, body: B.surgical.body },
-  { id: 'lattice', verb: 'build', crumb: 'Lattice', object: 'graph', line: B.lattice.when, body: B.lattice.body, link: B.lattice.link },
-  { id: 'peakly', verb: 'build', crumb: 'Peakly', object: 'phone', line: B.peakly.when, body: B.peakly.body },
-  { id: 'noura', verb: 'build', crumb: 'Noura', object: 'pin', line: B.noura.when, body: B.noura.body, link: B.noura.link },
-  { id: 'labs', verb: 'build', crumb: 'Zeraiki Labs', object: 'laptop', line: 'My studio', body: 'Zeraiki Labs builds AI agents for companies. Earlier: CNN-based defect detection at EDF R&D.' },
-
-  { id: 'teaching', verb: 'research', crumb: 'how language models teach', object: 'paper', line: R.teaching.when, body: R.teaching.body + ' 9,977 pairwise judgments in total.' },
-  { id: 'skinperturb', verb: 'research', crumb: 'how cells respond', object: 'cell', line: R.skinperturb.when, body: R.skinperturb.body },
-  { id: 'weights', verb: 'research', crumb: 'weight-editing agents', object: 'sliders', line: R.weights.when, body: R.weights.body },
-
-  { id: 'unaite', verb: 'organise', crumb: 'Unaite', object: 'badge', line: 'Board member', body: 'Unaite is the federation of nine student AI associations across eight French grandes écoles.' },
-  { id: 'utopia', verb: 'organise', crumb: 'UTOPIA', object: 'robot', line: 'Président and head of hackathons', body: 'UTOPIA is ESSEC’s AI association. Its consulting arm builds AI automations for companies.' },
-  { id: 'hackeurope', verb: 'organise', crumb: 'HackEurope Paris', object: 'globe', line: 'Preparing the Paris hub of HackEurope 2027', body: E.hackeurope.body },
-  { id: 'parisbuilds', verb: 'organise', crumb: 'Paris Builds', object: 'trophy', line: 'An Unaite event, ' + E.parisbuilds.when.replace('Unaite, ', ''), body: E.parisbuilds.body },
-  { id: 'voodoo', verb: 'organise', crumb: 'Hack Voodoo', object: 'laptop', line: E.voodoo.when, body: E.voodoo.body },
-  { id: 'paperclub', verb: 'organise', crumb: 'Paper Club', object: 'microphone', line: E.paperclub.when, body: E.paperclub.body },
-
-  { id: 'aidams', verb: 'study', crumb: 'at CentraleSupélec and ESSEC', object: 'paper', line: 'AIDAMS double degree, Paris', body: 'AIDAMS student at CentraleSupélec and ESSEC, in Paris. Exchange at UCD, Dublin, in spring 2027.' },
-  { id: 'languages', verb: 'speak', crumb: 'French, English, Arabic', object: 'tile', line: 'And learning Mandarin', body: 'French, English and Arabic, and learning Mandarin. That is why the letters change: try the buttons at the bottom right.' },
-  { id: 'chess', verb: 'love', crumb: 'chess', object: 'knight', line: L.chess.body, body: 'Ask me for a game.' },
-  { id: 'f1', verb: 'love', crumb: 'Formula 1', object: 'f1', line: L.f1.body, body: 'Formula 1, and the statistics behind it.', link: { href: L.f1.link!, text: 'F1 statistics on GitHub' } },
-  { id: 'places', verb: 'love', crumb: 'Paris, Dubai, London', object: 'globe', line: 'Where my people are', body: L.places.body },
-];
-const verbs = [...new Set(entries.map((e) => e.verb))];
-const data = {
-  verbs,
-  entries,
-  email: person.email,
-  links: [
-    { label: 'LinkedIn', href: person.links.linkedin, note: 'adam-zeraiki' },
-    { label: 'GitHub', href: person.links.github, note: 'Azzbee' },
-    { label: 'Write an email', href: 'mailto:' + person.email, note: person.email },
-  ],
-};
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource/fragment-mono/400.css';
+import { person, meta } from '../data/content';
+import { alphabet } from '../data/alphabet';
+const filled = alphabet.filter((l) => l.entries.length).length;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Adam Zeraiki</title>
+    <title>Adam Zeraiki, from A to Z</title>
     <meta name="description" content={meta.description} />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#05070F" />
+    <meta property="og:title" content="Adam Zeraiki, from A to Z" />
+    <meta property="og:description" content={meta.description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:global>
-      :root { --fg: #eceae4; --mute: #8b8984; --line: rgba(236,234,228,.16); --m: 'Martian Mono', ui-monospace, monospace; }
+      :root {
+        --bg: #05070f; --bg2: #0b0f1e; --fg: #ffffff; --body: #b8bcc8; --dim: #4a5068; --glow: #4c3fe1;
+        --g: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+        --m: 'Fragment Mono', ui-monospace, monospace;
+      }
       * { box-sizing: border-box; }
-      html, body { margin: 0; height: 100%; background: #000; color: var(--fg); overflow: hidden; }
-      body { font: 400 12px/1.5 var(--m); -webkit-font-smoothing: antialiased; }
+      html, body { margin: 0; background: var(--bg); color: var(--fg); }
+      body { font: 400 16px/1.55 var(--g); -webkit-font-smoothing: antialiased; min-height: 100vh; min-height: 100svh; overflow-x: hidden; }
       a { color: inherit; }
       button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-      :focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
+      :focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; }
       .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-      #glyphs { position: fixed; inset: 0; display: block; touch-action: none; cursor: grab; }
-      #glyphs:active { cursor: grabbing; }
 
-      .chip { border: 1px solid var(--line); border-radius: 6px; background: rgba(0,0,0,.72); backdrop-filter: blur(6px); }
-      header { position: fixed; z-index: 5; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
-      header > * { pointer-events: auto; }
-      .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 7px 12px; max-width: min(680px, calc(100vw - 120px)); }
-      .crumbs .sep { color: var(--mute); }
-      .crumbs button { display: inline-flex; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 4px; }
-      .crumbs button:hover { background: rgba(236,234,228,.08); }
-      .crumbs button::after { content: '▾'; color: var(--mute); font-size: 10px; }
-      #thing span { font-weight: 500; }
-      #kbtn { padding: 7px 12px; white-space: nowrap; }
-      #kbtn kbd { font: inherit; }
-      .touch-only { display: none; }
-      .hint.touch-only { display: none; }
-      @media (hover: none) { .touch-only { display: inline; } .hint.touch-only { display: block; } .key-only, .hint.key-only { display: none; } }
+      #mesh { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+      .glow { position: fixed; z-index: 0; pointer-events: none; width: 70vmax; height: 70vmax; right: -25vmax; top: -30vmax;
+        background: radial-gradient(closest-side, rgba(76,63,225,.22), rgba(76,63,225,0)); }
 
-      #menu { position: fixed; z-index: 8; width: 250px; padding: 6px; display: flex; flex-direction: column; }
-      #menu[hidden] { display: none; }
-      #menu p { margin: 4px 8px 6px; color: var(--mute); font-size: 11px; }
-      #menu button { text-align: left; padding: 7px 8px; border-radius: 4px; }
-      #menu button:hover, #menu button:focus-visible { background: rgba(236,234,228,.1); outline: none; }
-      #menu button[aria-checked="true"]::after { content: ' (on screen)'; color: var(--mute); }
+      /* corner brackets: the signature frame */
+      .br { position: relative; }
+      .br::before, .br::after { content: ''; position: absolute; width: 14px; height: 14px; border-color: currentColor; border-style: solid; opacity: .9; }
+      .br::before { left: 0; top: 0; border-width: 1px 0 0 1px; }
+      .br::after { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+      .br4 > i { position: absolute; width: 14px; height: 14px; border-color: currentColor; border-style: solid; }
+      .br4 > i:nth-child(1) { left: 0; top: 0; border-width: 1px 0 0 1px; }
+      .br4 > i:nth-child(2) { right: 0; top: 0; border-width: 1px 1px 0 0; }
+      .br4 > i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
+      .br4 > i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
 
-      footer { position: fixed; z-index: 5; left: 16px; right: 16px; bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; pointer-events: none; }
-      footer > * { pointer-events: auto; }
-      .capbox { max-width: 46ch; margin: 0; padding: 7px 12px; }
-      #cap { display: block; }
-      .hint { display: block; color: var(--mute); margin-top: 2px; font-size: 11px; }
-      .scripts { display: flex; padding: 3px; gap: 2px; }
-      .scripts button { padding: 5px 10px; border-radius: 4px; color: var(--mute); }
-      .scripts button[aria-pressed="true"] { background: var(--fg); color: #000; }
-      .scripts [data-script="arabic"] { font-family: 'Noto Naskh Arabic', serif; font-size: 14px; line-height: 1; }
-      .scripts [data-script="hanzi"] { font-family: 'Noto Sans SC', sans-serif; font-size: 13px; }
+      .label { font: 400 12px/1.4 var(--m); letter-spacing: .14em; text-transform: uppercase; color: var(--body); }
 
-      #palette { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.55); display: grid; place-items: start center; padding: 12vh 16px 16px; }
-      #palette[hidden] { display: none; }
-      .pbox { width: min(820px, 100%); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); max-height: 70vh; overflow: hidden; }
-      #q { grid-column: 1 / -1; font: inherit; font-size: 13px; color: var(--fg); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; outline: none; }
-      #q::placeholder { color: var(--mute); }
-      #plist { overflow: auto; padding: 6px; border-right: 1px solid var(--line); }
-      #plist .grp { margin: 10px 10px 4px; color: var(--mute); font-size: 11px; }
-      #plist .row { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 7px 10px; border-radius: 4px; }
-      #plist .row small { color: var(--mute); font-size: 11px; white-space: nowrap; }
-      #plist .row[aria-selected="true"] { background: rgba(236,234,228,.1); }
-      #plist .none { color: var(--mute); padding: 10px; }
-      #preview { padding: 18px 20px; overflow: auto; }
-      #preview h2 { font-size: 15px; font-weight: 500; margin: 0 0 6px; line-height: 1.35; }
-      #preview .when { color: var(--mute); margin: 0 0 14px; }
-      #preview p { margin: 0 0 12px; max-width: 52ch; line-height: 1.65; }
-      #preview a { display: inline-block; margin-top: 4px; text-underline-offset: 3px; }
-      @media (max-width: 700px) {
-        .pbox { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; max-height: 82vh; }
-        #plist { border-right: 0; border-bottom: 1px solid var(--line); }
-        #preview { max-height: 34vh; }
-        #palette { padding-top: 8vh; }
-        footer { flex-direction: column; align-items: stretch; }
-        .scripts { align-self: flex-end; }
-        .capbox { max-width: none; }
-        body { font-size: 11px; }
+      .wrap { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; display: grid;
+        grid-template-rows: auto 1fr auto; padding: 28px clamp(20px, 4vw, 56px) 24px; }
+      header.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+      .mark { font: 500 15px/1 var(--m); letter-spacing: .08em; padding: 10px 14px; text-decoration: none; }
+      .top nav { display: flex; gap: 22px; }
+      .top nav a { text-decoration: none; }
+      .top nav a:hover { color: var(--fg); }
+
+      main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: start; padding: 9vh 0 4vh; }
+      .intro h1 { font: 600 clamp(52px, 7.4vw, 124px)/.92 var(--g); letter-spacing: -.035em; margin: 18px 0 26px; }
+      .intro p { color: var(--body); font-size: clamp(17px, 1.3vw, 20px); max-width: 34ch; margin: 0 0 12px; }
+      .intro .press { margin-top: 28px; color: var(--fg); }
+      .intro .press .t { display: none; }
+      @media (hover: none) { .intro .press .k { display: none; } .intro .press .t { display: inline; } }
+      .intro .press kbd { font: inherit; padding: 2px 7px; border: 1px solid rgba(255,255,255,.35); border-radius: 3px; margin: 0 2px; }
+
+      /* the room: one letter at a time */
+      .room { position: relative; min-height: min(58vh, 560px); padding: clamp(28px, 3.4vw, 52px); color: rgba(255,255,255,.55); }
+      .room .giant { position: absolute; right: clamp(16px, 3vw, 48px); bottom: -0.12em; font: 700 clamp(220px, 30vw, 460px)/1 var(--g);
+        letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.16); pointer-events: none; user-select: none; transition: opacity .25s; }
+      .room article { position: relative; color: var(--fg); max-width: 52ch; }
+      .room article[hidden] { display: none; }
+      .room .word { font: 600 clamp(40px, 4.6vw, 76px)/1 var(--g); letter-spacing: -.03em; margin: 14px 0 28px; }
+      .room .word b { font-weight: 600; }
+      .room .word span { color: var(--body); font-weight: 400; }
+      .room .entry + .entry { margin-top: 30px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.12); }
+      .room h2 { font: 600 clamp(20px, 1.7vw, 26px)/1.25 var(--g); margin: 8px 0 6px; letter-spacing: -.01em; }
+      .room .when { font: 400 13px/1.5 var(--m); color: var(--body); margin: 0 0 14px; }
+      .room .body { color: #d9dbe3; margin: 0; font-size: 17px; line-height: 1.6; }
+      .room .entry a { display: inline-block; margin-top: 14px; font: 400 13px/1 var(--m); letter-spacing: .06em; text-underline-offset: 4px; }
+      .room .empty .word span { color: var(--dim); }
+      .room .empty p { color: var(--body); }
+      .enter .word { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+      .enter .entry { animation: rise .5s .06s cubic-bezier(.2,.7,.2,1) both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+      /* the alphabet */
+      .abc { display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.14); padding-top: 14px; }
+      .abc button { position: relative; padding: 12px 0 10px; font: 500 clamp(18px, 2.1vw, 34px)/1 var(--g); letter-spacing: -.02em; color: rgba(255,255,255,.62);
+        transition: color .2s, transform .2s; }
+      .abc button:hover { color: #fff; transform: translateY(-2px); }
+      .abc button.gap { color: var(--dim); }
+      .abc button[aria-pressed="true"] { color: #fff; }
+      .abc button[aria-pressed="true"]::before, .abc button[aria-pressed="true"]::after { content: ''; position: absolute; width: 9px; height: 9px; border: solid #fff; }
+      .abc button[aria-pressed="true"]::before { left: 10%; top: 2px; border-width: 1px 0 0 1px; }
+      .abc button[aria-pressed="true"]::after { right: 10%; bottom: 0; border-width: 0 1px 1px 0; }
+      .abc .az { color: #fff; }
+      .foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; }
+
+      @media (max-width: 860px) {
+        main { grid-template-columns: 1fr; padding-top: 4vh; gap: 28px; }
+        .intro h1 { margin-bottom: 18px; }
+        .room { min-height: 0; padding: 26px 22px 30px; }
+        .room .giant { font-size: 58vw; bottom: -0.1em; }
+        .abc { grid-template-columns: repeat(13, minmax(0, 1fr)); row-gap: 2px; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(5,7,15,.92); backdrop-filter: blur(8px); }
+        .wrap { padding-bottom: 130px; }
+        .foot { margin-top: 28px; }
+        .abc button { font-size: 22px; padding: 12px 0; }
+        .top nav { display: none; }
+        .foot { flex-direction: column; gap: 6px; }
       }
-      #toast { position: fixed; z-index: 12; left: 50%; top: 76px; transform: translateX(-50%); padding: 7px 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
-      #toast.on { opacity: 1; }
-      noscript p { position: fixed; inset: auto 16px 50% 16px; text-align: center; }
+      @media (prefers-reduced-motion: reduce) { .enter .word, .enter .entry { animation: none; } .abc button { transition: none; } }
     </style>
   </head>
   <body>
-    <canvas id="glyphs" aria-hidden="true"></canvas>
+    <canvas id="mesh" aria-hidden="true"></canvas>
+    <div class="glow" aria-hidden="true"></div>
 
-    <header>
-      <nav class="crumbs chip" aria-label="Sentence">
-        <h1 class="sr">Adam Zeraiki</h1>
-        <span>I</span><span class="sep" aria-hidden="true">›</span>
-        <button id="verb" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Change the verb"><span>build</span></button>
-        <span class="sep" aria-hidden="true">›</span>
-        <button id="thing" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Change what"><span>Alfred</span></button>
-      </nav>
-      <button id="kbtn" class="chip" type="button" aria-haspopup="dialog">
-        <span class="key-only"><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd></span><span class="touch-only">Everything</span>
-      </button>
-    </header>
+    <div class="wrap">
+      <header class="top">
+        <a class="mark br" href="/" aria-label="Adam Zeraiki, home">AZ</a>
+        <nav class="label" aria-label="Elsewhere">
+          <a href={person.links.linkedin}>LinkedIn</a>
+          <a href={person.links.github}>GitHub</a>
+          <a href={`mailto:${person.email}`}>Email</a>
+        </nav>
+      </header>
 
-    <div id="menu" class="chip" role="menu" hidden></div>
+      <main>
+        <section class="intro">
+          <p class="label"># From A to Z</p>
+          <h1>Adam<br />Zeraiki.</h1>
+          <p>I build AI products, and the rooms where AI builders meet.</p>
+          <p>I also research how language models teach and how cells respond. {person.school}.</p>
+          <p class="press label"><span class="k">Press any letter <kbd>A</kbd>…<kbd>Z</kbd></span><span class="t">Tap a letter below</span></p>
+        </section>
 
-    <footer>
-      <p class="chip capbox">
-        <span id="cap">{entries[0].line}</span>
-        <span class="hint key-only">Drag to turn. ← → for the next thing. Space to pause.</span>
-        <span class="hint touch-only">Drag to turn. Tap for the next thing.</span>
-      </p>
-      <div class="scripts chip" role="group" aria-label="Letters the object is drawn with">
-        <button type="button" data-script="latin" aria-pressed="true" aria-label="Latin letters">Aa</button>
-        <button type="button" data-script="arabic" aria-pressed="false" aria-label="Arabic letters">عر</button>
-        <button type="button" data-script="hanzi" aria-pressed="false" aria-label="Chinese characters">中文</button>
-      </div>
-    </footer>
+        <section class="room br4" aria-live="polite" aria-label="Letter">
+          <i></i><i></i><i></i><i></i>
+          <div class="giant" aria-hidden="true">A</div>
+          <article id="l-start">
+            <p class="label"># {filled} of 26 letters, so far</p>
+            <p class="word">A is for <b>Adam</b>.<br /><span>Z is for Zeraiki.</span></p>
+            <div class="entry">
+              <p class="body">Everything in between is something I built, ran, researched or love. Press a letter on your keyboard, or pick one below. The empty ones are waiting for whatever comes next.</p>
+            </div>
+          </article>
+          {alphabet.map((l) => (
+            <article id={`l-${l.ch.toLowerCase()}`} class={l.entries.length ? '' : 'empty'} hidden>
+              <p class="label"># {l.ch}{l.entries.length ? ` / ${[...new Set(l.entries.map((e) => e.kind))].join(' & ')}` : ''}</p>
+              <p class="word">{l.ch} is for {l.word ? <b>{l.word}</b> : <span>nothing yet</span>}.</p>
+              {l.entries.length ? l.entries.map((e) => (
+                <div class="entry">
+                  <h2>{e.title}</h2>
+                  {e.when && <p class="when">{e.when}</p>}
+                  <p class="body">{e.body}</p>
+                  {e.link && <a href={e.link.href}>{e.link.text}</a>}
+                </div>
+              )) : (
+                <div class="entry">
+                  <p class="body">Nothing I would put here honestly, yet. Got an idea for a {l.ch}? <a href={`mailto:${person.email}?subject=${encodeURIComponent(`An idea for ${l.ch}`)}`}>Write to me</a></p>
+                </div>
+              )}
+            </article>
+          ))}
+        </section>
+      </main>
 
-    <div id="palette" hidden>
-      <div class="pbox chip" role="dialog" aria-modal="true" aria-label="Everything on this site">
-        <input id="q" type="text" placeholder="Search projects, research, events, links" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="plist" />
-        <div id="plist" role="listbox" aria-label="Results"></div>
-        <div id="preview" aria-live="polite"></div>
-      </div>
+      <footer>
+        <nav class="abc" aria-label="Alphabet">
+          {alphabet.map((l, i) => (
+            <button type="button" data-ch={l.ch} aria-pressed="false"
+              class={[l.entries.length ? '' : 'gap', i === 0 || i === 25 ? 'az' : ''].join(' ').trim() || undefined}
+              aria-label={l.entries.length ? `${l.ch}, ${l.word}` : `${l.ch}, empty`}>{l.ch}</button>
+          ))}
+        </nav>
+        <div class="foot label">
+          <span>{person.email}</span>
+          <span><a href="/directions">Other versions of this site</a></span>
+        </div>
+      </footer>
     </div>
-    <div id="toast" class="chip" role="status"></div>
-    <p id="live" class="sr" aria-live="polite"></p>
 
-    <noscript><p>{person.oneLiner} Email {person.email}.</p></noscript>
-
-    <script type="application/json" id="data" set:html={JSON.stringify(data)} />
     <script>
-      import { init } from '../directions/sentence/main';
-      const data = JSON.parse(document.getElementById('data')!.textContent!);
-      init(data);
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const btns = [...document.querySelectorAll<HTMLButtonElement>('.abc button')];
+      const room = document.querySelector<HTMLElement>('.room')!;
+      const giant = room.querySelector<HTMLElement>('.giant')!;
+      const arts = new Map([...room.querySelectorAll<HTMLElement>('article')].map((a) => [a.id, a]));
+      let cur = -1;
+
+      function show(i: number, focus = false) {
+        cur = (i + 26) % 26;
+        const ch = btns[cur].dataset.ch!;
+        arts.forEach((a) => (a.hidden = true));
+        const a = arts.get(`l-${ch.toLowerCase()}`)!;
+        a.hidden = false;
+        room.classList.remove('enter'); void room.offsetWidth; room.classList.add('enter');
+        giant.textContent = ch;
+        btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === cur)));
+        if (focus) btns[cur].focus();
+        try { history.replaceState(null, '', '#' + ch.toLowerCase()); } catch {}
+        target = cur / 25;
+        kick();
+      }
+      btns.forEach((b, i) => b.addEventListener('click', () => {
+        show(i);
+        // on phones the letter's room sits below the intro: bring it into view
+        if (matchMedia('(max-width: 860px)').matches) room.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      }));
+      addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const k = e.key.toUpperCase();
+        if (/^[A-Z]$/.test(k)) { show(k.charCodeAt(0) - 65); return; }
+        if (e.key === 'ArrowRight' && cur >= 0) show(cur + 1, document.activeElement?.closest('.abc') != null);
+        if (e.key === 'ArrowLeft' && cur >= 0) show(cur - 1, document.activeElement?.closest('.abc') != null);
+        if (e.key === 'Escape') { cur = -1; arts.forEach((a) => (a.hidden = a.id !== 'l-start')); giant.textContent = 'A'; btns.forEach((b) => b.setAttribute('aria-pressed', 'false')); }
+      });
+      // swipe between letters on touch screens
+      let sx = 0;
+      room.addEventListener('touchstart', (e) => (sx = e.touches[0].clientX), { passive: true });
+      room.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - sx;
+        if (Math.abs(dx) > 50) show((cur < 0 ? 0 : cur) + (dx < 0 ? 1 : -1));
+      });
+
+      /* The mesh: a wireframe loss landscape. The camera travels along it from A to Z. */
+      const cv = document.getElementById('mesh') as HTMLCanvasElement;
+      const ctx = cv.getContext('2d')!;
+      let W = 0, H = 0, dpr = 1;
+      function size() {
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        W = innerWidth; H = innerHeight;
+        cv.width = W * dpr; cv.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        kick();
+      }
+      const height = (x: number, z: number) =>
+        0.55 * Math.sin(x * 0.9 + z * 0.35) * Math.cos(z * 0.5 - x * 0.2) +
+        0.35 * Math.sin(x * 2.1 - z * 0.8) * 0.6 -
+        0.9 * Math.exp(-(((x % 6.283) - 3.1) ** 2) * 0.8 - ((z - 6) ** 2) * 0.08);
+      let target = 0, pos = 0, t = 0, running = false;
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        const cols = 70, rows = 34, span = 12, depth = 18;
+        const camX = pos * 26, horizon = H * 0.42, f = Math.min(W, H) * 0.9;
+        for (let r = rows; r >= 1; r--) {
+          const z = 1.2 + (r / rows) * depth;
+          const a = Math.max(0, 0.16 * (1 - r / rows) + 0.015);
+          ctx.strokeStyle = `rgba(184,188,200,${a})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let c = 0; c <= cols; c++) {
+            const x = -span + (c / cols) * span * 2;
+            const y = 1.6 + height(x + camX, z + t * 0.15) * 0.9;
+            const sx = W / 2 + (x / z) * f, sy = horizon + (y / z) * f;
+            c ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+      }
+      function loop() {
+        pos += (target - pos) * (reduce ? 1 : 0.06);
+        if (!reduce) t += 0.016;
+        draw();
+        if (!reduce || Math.abs(target - pos) > 0.0005) requestAnimationFrame(loop); else running = false;
+      }
+      function kick() { if (!running) { running = true; requestAnimationFrame(loop); } }
+      addEventListener('resize', size);
+      size();
+
+      const h = location.hash.slice(1).toUpperCase();
+      if (/^[A-Z]$/.test(h)) show(h.charCodeAt(0) - 65);
+      (window as any).__az = { show };
     </script>
   </body>
 </html>
