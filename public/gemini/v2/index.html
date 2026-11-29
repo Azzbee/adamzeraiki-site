@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adam Zeraiki | Living 3D Index</title>
+  <meta name="description" content="Adam Zeraiki. Builds AI systems people actually use, runs hackathons with Unaite and UTOPIA, does research on how language models teach and how cells respond." />
+
+  <!-- Editorial & Monospace Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       PURE OBSIDIAN VOID & PRECISION CHROME TOKENS
+       ========================================================================= */
+    :root {
+      --void: #050507;
+      --surface: #0B0C10;
+      --surface-elevated: #11131A;
+      --ink: #F4F1EA;
+      --ink-dim: rgba(244, 241, 234, 0.64);
+      --ink-faint: rgba(244, 241, 234, 0.38);
+      --line: rgba(244, 241, 234, 0.13);
+      --line-strong: rgba(244, 241, 234, 0.28);
+      --accent: #EB6A38;
+      --bio: #38BDF8;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--void);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Full-Viewport Optical Stage */
+    #stage-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(235, 106, 56, 0.045) 0%, rgba(56, 189, 248, 0.025) 36%, rgba(5, 5, 7, 1) 74%);
+      overflow: hidden;
+    }
+
+    #stage-viewport {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #stage-viewport:active {
+      cursor: grabbing;
+    }
+
+    #webgl-layer,
+    #glyph-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #webgl-layer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Minimal Hairline Pill & Breadcrumb Buttons */
+    .crumb-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.36rem 0.65rem;
+      min-height: 36px;
+      border-radius: 0.65rem;
+      border: 1px solid transparent;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .crumb-trigger:hover,
+    .crumb-trigger[aria-expanded="true"] {
+      background-color: rgba(244, 241, 234, 0.06);
+      border-color: var(--line);
+    }
+
+    /* Floating Glass Menus */
+    .glass-popover {
+      background: rgba(11, 12, 16, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--line);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+    }
+
+    /* Dropdown Menu Item */
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.65rem;
+      color: var(--ink-dim);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .menu-item:hover,
+    .menu-item.is-selected {
+      background-color: rgba(244, 241, 234, 0.075);
+      color: var(--ink);
+    }
+
+    .menu-item.is-current {
+      color: var(--ink);
+    }
+
+    /* Command Palette Row Active State */
+    .palette-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.62rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid transparent;
+      color: var(--ink-dim);
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .palette-item.is-active,
+    .palette-item:hover {
+      background-color: rgba(244, 241, 234, 0.07);
+      border-color: rgba(244, 241, 234, 0.12);
+      color: var(--ink);
+    }
+
+    /* Subtle Dark Scrollbar inside Popovers & Command Palette */
+    .quiet-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(244, 241, 234, 0.18) transparent;
+    }
+
+    .quiet-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .quiet-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .quiet-scroll::-webkit-scrollbar-thumb {
+      background: rgba(244, 241, 234, 0.18);
+      border-radius: 999px;
+    }
+
+    /* Keycap Chip */
+    .kbd-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.14rem 0.42rem;
+      border-radius: 0.42rem;
+      border: 1px solid rgba(244, 241, 234, 0.16);
+      background: rgba(244, 241, 234, 0.05);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      line-height: 1.2;
+      color: rgba(244, 241, 234, 0.78);
+    }
+
+    /* Respect prefers-reduced-motion strictly */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="selection:bg-[#EB6A38]/25 selection:text-[#F4F1EA]">
+  <main id="stage-shell" aria-label="Adam Zeraiki interactive portfolio stage">
+
+    <!-- =======================================================================
+         CENTERPIECE LIVING 3D SCULPTURAL ENGINE (WEBGL + LIVE GLYPH / BRAILLE)
+         ======================================================================= -->
+    <div id="stage-viewport" role="region" aria-label="Interactive 3D object. Drag to orbit, press Space to trigger motion.">
+      <!-- Three.js WebGL Mount (visible directly in Studio 3D mode, sampled offscreen for Glyph & Braille modes) -->
+      <div id="webgl-layer" class="opacity-0 transition-opacity duration-300 pointer-events-none"></div>
+      <!-- High-DPI Character / Braille Stipple Canvas -->
+      <canvas id="glyph-canvas" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- =======================================================================
+         TOP CHROME BAR:
+         - TOP LEFT: INTERACTIVE BREADCRUMB SENTENCE ('I > [verb] > [subject]')
+         - TOP RIGHT: COMMAND PALETTE CHIP ('Cmd/Ctrl + K')
+         ======================================================================= -->
+    <header class="fixed top-0 left-0 right-0 z-30 pointer-events-none">
+      <div class="w-full px-3.5 sm:px-6 lg:px-8 pt-3.5 sm:pt-5 flex items-start justify-between gap-2.5">
+
+        <!-- Interactive Breadcrumb Sentence -->
+        <nav aria-label="Interactive portfolio sentence" class="pointer-events-auto relative flex flex-wrap items-center gap-0.5 sm:gap-1 min-w-0 max-w-[calc(100%-6.2rem)] sm:max-w-[calc(100%-10rem)]">
+          <!-- Fixed First Crumb -->
+          <span class="px-1.5 py-1.5 font-mono text-xs sm:text-[13px] text-[#F4F1EA]/55 select-none">I</span>
+          <span class="font-mono text-xs text-[#F4F1EA]/28 select-none" aria-hidden="true">&gt;</span>
+
+          <!-- Interactive Verb Dropdown Crumb -->
+          <div class="relative">
+            <button
+              id="btn-verb"
+              type="button"
+              class="crumb-trigger font-mono text-xs sm:text-[13px] text-[#EB6A38] font-medium"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="menu-verb"
+            >
+              <span id="verb-label">am</span>
+              <svg class="w-3 h-3 opacity-65 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+
+            <div
+              id="menu-verb"
+              role="listbox"
+              aria-label="Choose verb"
+              class="hidden glass-popover absolute left-0 top-full mt-2 w-52 max-w-[calc(100vw-2rem)] rounded-2xl p-1.5 z-50"
+            ></div>
+          </div>
+
+          <span class="font-mono text-xs text-[#F4F1EA]/28 select-none" aria-hidden="true">&gt;</span>
+
+          <!-- Interactive Subject Dropdown Crumb -->
+          <div class="relative min-w-0 max-w-full">
+            <button
+              id="btn-subject"
+              type="button"
+              class="crumb-trigger text-xs sm:text-[13px] font-medium text-[#F4F1EA] max-w-full"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="menu-subject"
+            >
+              <span id="subject-label" class="truncate max-w-[195px] sm:max-w-[340px] md:max-w-[440px]">Adam Zeraiki</span>
+              <svg class="w-3 h-3 opacity-60 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+
+            <div
+              id="menu-subject"
+              role="listbox"
+              aria-label="Choose item"
+              class="hidden glass-popover absolute left-0 top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] max-h-[62dvh] overflow-y-auto quiet-scroll rounded-2xl p-1.5 z-50"
+            ></div>
+          </div>
+        </nav>
+
+        <!-- Top-Right Command Palette Chip -->
+        <div class="pointer-events-auto shrink-0">
+          <button
+            id="btn-open-palette"
+            type="button"
+            class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 min-h-[38px] rounded-xl border border-white/14 bg-[#0B0C10]/85 hover:bg-white/[0.08] hover:border-white/28 backdrop-blur-md transition-colors text-[#F4F1EA]"
+            aria-label="Open command palette"
+            aria-haspopup="dialog"
+            aria-controls="command-palette"
+          >
+            <svg class="w-3.5 h-3.5 text-[#F4F1EA]/65 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+            </svg>
+            <span class="hidden sm:inline font-mono text-[11px] text-[#F4F1EA]/75">Index</span>
+            <span id="palette-shortcut" class="kbd-chip">⌘K</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         BOTTOM WHISPER BAR:
+         - LEFT: MINIMAL CONTEXTUAL COPY FOR THE ACTIVE BREADCRUMB CHOICE
+         - RIGHT: TACTILE CONTROLS (PULSE [SPACE], RENDER STYLE [M], PREV/NEXT)
+         ======================================================================= -->
+    <footer class="fixed bottom-0 left-0 right-0 z-20 pointer-events-none">
+      <div class="w-full px-4 sm:px-6 lg:px-8 pb-4 sm:pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
+
+        <!-- Whisper-Quiet Active Item Caption -->
+        <div class="pointer-events-auto max-w-xl min-w-0 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="caption-tag" class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EB6A38]">Paris / AIDAMS</span>
+            <span class="text-[#F4F1EA]/20 font-mono text-[10px]" aria-hidden="true">/</span>
+            <span id="caption-object" class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4F1EA]/50">Multi-Agent Core</span>
+            <a
+              id="caption-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#38BDF8] hover:underline"
+            >
+              <span id="caption-link-label">Open link</span>
+              <svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+              </svg>
+            </a>
+          </div>
+
+          <p id="caption-body" class="text-xs sm:text-[13px] leading-relaxed text-[#F4F1EA]/70">
+            AIDAMS double-degree student at CentraleSupélec and ESSEC, Paris. Builds AI systems people actually use, runs hackathons with Unaite and UTOPIA, and does research on how language models teach and how cells respond.
+          </p>
+        </div>
+
+        <!-- Minimal Interactive Control Strip (Desktop + Mobile Touch Friendly) -->
+        <div class="pointer-events-auto flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
+          <!-- Trigger Object's Signature Spacebar Action -->
+          <button
+            id="btn-pulse"
+            type="button"
+            class="inline-flex items-center gap-2 px-3 py-2 min-h-[38px] rounded-xl border border-white/14 bg-[#0B0C10]/85 hover:bg-white/[0.08] hover:border-white/28 backdrop-blur-md transition-colors text-[#F4F1EA]"
+          >
+            <span id="pulse-dot" class="w-1.5 h-1.5 rounded-full bg-[#EB6A38] shrink-0"></span>
+            <span id="pulse-label" class="font-mono text-[10px] uppercase tracking-[0.12em]">Execute Pulse</span>
+            <span class="hidden sm:inline-flex kbd-chip">Space</span>
+          </button>
+
+          <!-- Cycle Rendering Style (Glyph Matrix / Braille Stipple / Studio 3D) -->
+          <button
+            id="btn-render-mode"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl border border-white/12 bg-[#0B0C10]/80 hover:bg-white/[0.08] hover:border-white/25 backdrop-blur-md transition-colors text-[#F4F1EA]/80 hover:text-[#F4F1EA]"
+            aria-label="Switch 3D rendering style"
+          >
+            <span id="render-mode-label" class="font-mono text-[10px] uppercase tracking-[0.12em]">Glyph</span>
+            <span class="hidden sm:inline-flex kbd-chip">M</span>
+          </button>
+
+          <!-- Previous / Next Item Steppers -->
+          <div class="inline-flex items-center rounded-xl border border-white/12 bg-[#0B0C10]/80 backdrop-blur-md overflow-hidden">
+            <button
+              id="btn-prev"
+              type="button"
+              class="px-2.5 py-2 min-h-[38px] text-[#F4F1EA]/65 hover:text-[#F4F1EA] hover:bg-white/[0.07] transition-colors"
+              aria-label="Previous item"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <span class="w-px h-4 bg-white/10" aria-hidden="true"></span>
+            <button
+              id="btn-next"
+              type="button"
+              class="px-2.5 py-2 min-h-[38px] text-[#F4F1EA]/65 hover:text-[#F4F1EA] hover:bg-white/[0.07] transition-colors"
+              aria-label="Next item"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </footer>
+
+    <!-- =======================================================================
+         COMMAND PALETTE MODAL (CMD/CTRL + K)
+         HOLDS EVERY PROJECT, PAPER, ROLE, UNAITE EVENT, INTEREST, ACTION & LINK
+         ======================================================================= -->
+    <div
+      id="command-palette"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Portfolio command palette"
+      class="hidden fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md"
+    >
+      <div class="glass-popover w-full max-w-3xl max-h-[88dvh] rounded-3xl overflow-hidden flex flex-col">
+
+        <!-- Search Input Row -->
+        <div class="px-4 sm:px-5 py-3.5 border-b border-white/10 flex items-center gap-3">
+          <svg class="w-4 h-4 text-[#F4F1EA]/45 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="palette-search"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search projects, papers, Unaite events, actions, links..."
+            class="w-full bg-transparent text-sm text-[#F4F1EA] placeholder:text-[#F4F1EA]/35 focus:outline-none min-w-0"
+            aria-label="Filter command palette"
+          />
+          <button
+            id="btn-close-palette"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg border border-white/12 font-mono text-[10px] uppercase tracking-[0.12em] text-[#F4F1EA]/65 hover:text-[#F4F1EA] hover:border-white/25 transition-colors shrink-0 min-h-[32px]"
+          >
+            Esc
+          </button>
+        </div>
+
+        <!-- Split Body: Scrollable Command List (Left) + Live Dossier Inspector (Right on md+) -->
+        <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12">
+          <!-- Command List -->
+          <div id="palette-list" class="md:col-span-7 max-h-[60dvh] md:max-h-[54dvh] overflow-y-auto quiet-scroll p-2.5 sm:p-3 space-y-3"></div>
+
+          <!-- Desktop Inspector Preview Pane -->
+          <div id="palette-inspector" class="hidden md:flex md:col-span-5 border-l border-white/10 bg-white/[0.018] p-5 flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span id="insp-group" class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EB6A38]">Overview</span>
+                <span id="insp-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-white/[0.06] text-[#F4F1EA]/70">Paris</span>
+              </div>
+              <h2 id="insp-title" class="font-serif text-2xl text-[#F4F1EA] leading-tight">Adam Zeraiki</h2>
+              <p id="insp-body" class="text-xs leading-relaxed text-[#F4F1EA]/70"></p>
+              <div id="insp-meta" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 font-mono text-[10px] text-[#F4F1EA]/45">
+              <span id="insp-object">Object: Multi-Agent Core</span>
+              <span>Enter to select</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Palette Footer Hints -->
+        <div class="px-4 sm:px-5 py-2.5 border-t border-white/10 bg-white/[0.02] flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#F4F1EA]/45">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="kbd-chip">↑</span><span class="kbd-chip">↓</span> Navigate</span>
+            <span class="inline-flex items-center gap-1"><span class="kbd-chip">↵</span> Select</span>
+          </div>
+          <span class="truncate">Adam Zeraiki / CentraleSupélec &amp; ESSEC</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Subtle Clipboard Toast (Never uses alert()) -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="fixed top-16 right-4 sm:right-8 z-50 px-3.5 py-2 rounded-xl border border-white/15 bg-[#11131A]/95 text-[#F4F1EA] font-mono text-[11px] shadow-2xl opacity-0 -translate-y-2 pointer-events-none transition-all duration-200"
+    >
+      Copied adamzeraiki@gmail.com
+    </div>
+
+  </main>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT:
+       1. STRICT FACT DATA REGISTRY (BREADCRUMB SENTENCE + COMMAND PALETTE)
+       2. 8 CUSTOM THREE.JS SCULPTURES + UNIQUE SPACEBAR PHYSICAL PULSES
+       3. LIVE WEBGL-TO-GLYPH / UNICODE BRAILLE STIPPLE / STUDIO 3D ENGINE
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+       * 1. VERIFIED FACT REGISTRY (ZERO INVENTED DETAILS, ZERO EM DASHES)
+       * ---------------------------------------------------------------------*/
+      const VERBS = [
+        { id: 'am', label: 'am', hint: 'Identity, roles & geography' },
+        { id: 'build', label: 'build', hint: 'AI systems, apps & studio' },
+        { id: 'research', label: 'research', hint: 'LLMs, virtual cells & weights' },
+        { id: 'run', label: 'run', hint: 'UTOPIA & hackathons with Unaite' },
+        { id: 'play', label: 'play', hint: 'Chess & Formula 1 statistics' }
+      ];
+
+      const OBJECT_META = {
+        core: { name: 'Multi-Agent Core', actionLabel: 'Execute Loop' },
+        lattice: { name: 'Parameter Lattice', actionLabel: 'Edit Weights' },
+        cell: { name: 'SkinPerturb Cell', actionLabel: 'Perturb Cell' },
+        prism: { name: 'Pedagogical Prism', actionLabel: 'Split 7 Axes' },
+        lens: { name: 'Surgical Vision Lens', actionLabel: 'Focus Aperture' },
+        armillary: { name: 'European Armillary', actionLabel: 'Pulse Hubs' },
+        knight: { name: 'Chess Knight', actionLabel: 'Tactical Pivot' },
+        f1: { name: 'F1 Telemetry Wheel', actionLabel: 'Rev Telemetry' }
+      };
+
+      const ITEMS = [
+        /* --- VERB: AM --- */
+        {
+          id: 'adam-zeraiki',
+          verb: 'am',
+          subject: 'Adam Zeraiki',
+          paletteGroup: 'Now & Identity',
+          badge: 'Paris',
+          tag: 'AIDAMS / CentraleSupélec & ESSEC',
+          object: 'core',
+          summary: 'AIDAMS double-degree student at CentraleSupélec and ESSEC, Paris. Builds AI systems people actually use, runs hackathons with Unaite and UTOPIA, and does research on how language models teach and how cells respond.',
+          chips: ['CentraleSupélec', 'ESSEC', 'Paris', 'AIDAMS']
+        },
+        {
+          id: 'now-hackeurope-2027',
+          verb: 'am',
+          subject: 'preparing HackEurope 2027 (Paris hub)',
+          paletteGroup: 'Now & Identity',
+          badge: 'Now',
+          tag: 'Now / Community',
+          object: 'armillary',
+          summary: 'Currently preparing the Paris hub of HackEurope 2027, hosted at CentraleSupélec.',
+          chips: ['HackEurope 2027', 'Paris hub', 'CentraleSupélec']
+        },
+        {
+          id: 'role-unaite',
+          verb: 'am',
+          subject: 'Board Member at Unaite',
+          paletteGroup: 'Roles',
+          badge: 'Role',
+          tag: 'Role / Unaite Federation',
+          object: 'armillary',
+          summary: 'Board member of Unaite, the federation of nine student AI associations across eight French grandes écoles.',
+          chips: ['9 AI associations', '8 French grandes écoles', 'Board member']
+        },
+        {
+          id: 'elsewhere-languages',
+          verb: 'am',
+          subject: 'speaking FR, EN, AR & learning Mandarin',
+          paletteGroup: 'Elsewhere',
+          badge: 'Languages',
+          tag: 'Elsewhere / Languages',
+          object: 'prism',
+          summary: 'Speaks French, English, and Arabic, and is learning Mandarin.',
+          chips: ['French', 'English', 'Arabic', 'Learning Mandarin']
+        },
+        {
+          id: 'elsewhere-cities',
+          verb: 'am',
+          subject: 'across Paris, Dubai, London & UCD Dublin',
+          paletteGroup: 'Elsewhere',
+          badge: 'Spring 2027',
+          tag: 'Elsewhere / Network & Exchange',
+          object: 'armillary',
+          summary: 'Network across Paris, Dubai, and London, with an exchange at UCD Dublin in spring 2027.',
+          chips: ['Paris', 'Dubai', 'London', 'UCD Dublin spring 2027']
+        },
+
+        /* --- VERB: BUILD --- */
+        {
+          id: 'built-loreal',
+          verb: 'build',
+          subject: 'Multi-Agent Systems at L\'Oréal Beauty Tech',
+          paletteGroup: 'Built',
+          badge: 'Summer 2026',
+          tag: 'Built / L\'Oréal Beauty Tech',
+          object: 'core',
+          summary: 'Summer 2026 AI engineering intern in the IT supply chain team at L\'Oréal Beauty Tech. Built multi-agent orchestration systems, plus an inbox triage assistant, a manager companion kit, and an AI literacy course.',
+          chips: ['Multi-agent orchestration', 'IT supply chain', 'Inbox triage', 'Manager kit', 'AI literacy']
+        },
+        {
+          id: 'built-alfred',
+          verb: 'build',
+          subject: 'Alfred',
+          paletteGroup: 'Built',
+          badge: '347+ tests',
+          tag: 'Built / Production Assistant',
+          object: 'core',
+          summary: 'Production multilingual assistant (French, English, Arabic, Mandarin) on WhatsApp and WeCom, built on a plan-execute-render loop with policy and approval gates, backed by 347+ automated tests.',
+          chips: ['WhatsApp & WeCom', 'FR / EN / AR / ZH', 'Plan-execute-render', '347+ tests']
+        },
+        {
+          id: 'built-surgical',
+          verb: 'build',
+          subject: 'Surgical-Tool Recognition',
+          paletteGroup: 'Built',
+          badge: 'Lviv hospital',
+          tag: 'Built / Computer Vision',
+          object: 'lens',
+          summary: 'YOLOv8 computer vision system for surgical-tool recognition, deployed at a hospital in Lviv, Ukraine.',
+          chips: ['YOLOv8', 'Computer vision', 'Deployed in Lviv, Ukraine']
+        },
+        {
+          id: 'built-lattice',
+          verb: 'build',
+          subject: 'Lattice',
+          paletteGroup: 'Built',
+          badge: 'GitHub',
+          tag: 'Built / Knowledge Graph',
+          object: 'lattice',
+          summary: 'Scientific literature knowledge graph built with GROBID, Docling, Claude extraction, Neo4j, pgvector, and agentic GraphRAG.',
+          chips: ['GROBID', 'Docling', 'Claude extraction', 'Neo4j', 'pgvector', 'Agentic GraphRAG'],
+          url: 'https://github.com/Azzbee/Builddddd',
+          urlLabel: 'github.com/Azzbee/Builddddd'
+        },
+        {
+          id: 'built-peakly',
+          verb: 'build',
+          subject: 'Peakly',
+          paletteGroup: 'Built',
+          badge: 'App Store',
+          tag: 'Built / iOS App',
+          object: 'knight',
+          summary: 'iOS productivity app published on the App Store.',
+          chips: ['iOS', 'Productivity', 'App Store']
+        },
+        {
+          id: 'built-noura',
+          verb: 'build',
+          subject: 'Noura',
+          paletteGroup: 'Built',
+          badge: 'GitHub',
+          tag: 'Built / Paris Maps',
+          object: 'armillary',
+          summary: 'Maps app giving women the safest walking route in Paris.',
+          chips: ['Maps app', 'Safe walking routes', 'Paris'],
+          url: 'https://github.com/Azzbee/noura-safe-city-walks',
+          urlLabel: 'github.com/Azzbee/noura-safe-city-walks'
+        },
+        {
+          id: 'built-edf',
+          verb: 'build',
+          subject: 'CNN Defect Detection at EDF R&D',
+          paletteGroup: 'Built',
+          badge: 'EDF R&D',
+          tag: 'Built / Computer Vision',
+          object: 'lens',
+          summary: 'CNN defect detection built at EDF R&D.',
+          chips: ['CNN', 'Defect detection', 'EDF R&D']
+        },
+        {
+          id: 'built-zeraiki-labs',
+          verb: 'build',
+          subject: 'Zeraiki Labs',
+          paletteGroup: 'Built',
+          badge: 'Studio',
+          tag: 'Built / Studio',
+          object: 'core',
+          summary: 'Adam\'s studio building AI agents for companies.',
+          chips: ['Studio', 'AI agents', 'Companies']
+        },
+
+        /* --- VERB: RESEARCH --- */
+        {
+          id: 'research-teaching',
+          verb: 'research',
+          subject: 'Mapping Teaching-Style Spectra in LLMs',
+          paletteGroup: 'Research',
+          badge: 'Preprint Apr 2026',
+          tag: 'Research / Supported by Inria',
+          object: 'prism',
+          summary: 'Preprint April 2026 with Lucas Jung (lead) and Rina Badariotti, supported by Inria: 13 models, 7 pedagogical axes, 1,000 questions across 10 university subjects, 9,977 pairwise judgments, LLM-as-judge validated by a second judge.',
+          chips: ['13 models', '7 pedagogical axes', '1,000 questions', '9,977 judgments', 'Inria']
+        },
+        {
+          id: 'research-skinperturb',
+          verb: 'research',
+          subject: 'SkinPerturb',
+          paletteGroup: 'Research',
+          badge: 'Arc 2026',
+          tag: 'Research / Virtual Cell Challenge',
+          object: 'cell',
+          summary: 'Solo benchmark for predicting how skin cells respond to perturbations, entry for the Arc Virtual Cell Challenge 2026. Working towards a foundation model of how cells respond to stimuli, long-term aim of in-silico drug testing instead of animals and treatment tailored to a patient\'s own cells.',
+          chips: ['Solo benchmark', 'Skin cells', 'Arc Virtual Cell Challenge 2026', 'In-silico drug testing']
+        },
+        {
+          id: 'research-weight-editing',
+          verb: 'research',
+          subject: 'Weight-Editing Agents',
+          paletteGroup: 'Research',
+          badge: 'In progress',
+          tag: 'Research / Planted-Fault Pilot',
+          object: 'lattice',
+          summary: 'In progress: a pilot on whether weight-editing agents understand what they edit. An agent edits another model\'s parameters for a task, performance measured before and after in a planted-fault pilot, to make models less of a black box.',
+          chips: ['Parameter editing', 'Planted-fault pilot', 'Before/after eval', 'Interpretability']
+        },
+
+        /* --- VERB: RUN --- */
+        {
+          id: 'role-utopia',
+          verb: 'run',
+          subject: 'UTOPIA (ESSEC AI Association)',
+          paletteGroup: 'Roles',
+          badge: 'Président',
+          tag: 'Role / UTOPIA',
+          object: 'core',
+          summary: 'Président and head of hackathons of UTOPIA, ESSEC\'s AI association, whose consulting arm builds AI automations for companies.',
+          chips: ['Président', 'Head of hackathons', 'ESSEC', 'AI automations consulting']
+        },
+        {
+          id: 'event-paris-builds',
+          verb: 'run',
+          subject: 'Unaite\'s Paris Builds',
+          paletteGroup: 'Unaite\'s Events',
+          badge: 'Unaite / June 2026',
+          tag: 'Unaite\'s Event (not personally Adam\'s)',
+          object: 'armillary',
+          summary: 'Unaite\'s 36-hour AI and robotics hackathon (27 to 28 June 2026): 350+ applications, 150 builders, 36 teams. Jury included Nicolas Dessaigne of Y Combinator, and two teams formed there joined Y Combinator.',
+          chips: ['Unaite event', '350+ applications', '150 builders', '36 teams', '2 YC teams']
+        },
+        {
+          id: 'event-hackeurope',
+          verb: 'run',
+          subject: 'Unaite\'s HackEurope',
+          paletteGroup: 'Unaite\'s Events',
+          badge: 'Unaite / 1,000+ builders',
+          tag: 'Unaite\'s Event (not personally Adam\'s)',
+          object: 'armillary',
+          summary: 'Unaite\'s hackathon uniting 1,000+ builders across Paris, Dublin, and Stockholm, with the Paris hub at CentraleSupélec. Now preparing the Paris hub of HackEurope 2027.',
+          chips: ['Unaite event', '1,000+ builders', 'Paris / Dublin / Stockholm', 'CentraleSupélec']
+        },
+        {
+          id: 'event-hack-voodoo',
+          verb: 'run',
+          subject: 'Unaite\'s Hack Voodoo',
+          paletteGroup: 'Unaite\'s Events',
+          badge: 'Unaite / April 2026',
+          tag: 'Unaite\'s Event (not personally Adam\'s)',
+          object: 'lattice',
+          summary: 'Organized by Unaite with Anthropic and Voodoo (April 2026): 30 hours, teams of three, every participant given access to Anthropic\'s latest models.',
+          chips: ['Unaite + Anthropic + Voodoo', '30 hours', 'Teams of three']
+        },
+        {
+          id: 'event-paper-club',
+          verb: 'run',
+          subject: 'Unaite\'s Paper Club',
+          paletteGroup: 'Unaite\'s Events',
+          badge: 'Unaite / Talks',
+          tag: 'Unaite\'s Event (not personally Adam\'s)',
+          object: 'prism',
+          summary: 'Unaite\'s long-form researcher talks; for Emmanuel Ameisen of Anthropic, 176 applied for 115 seats.',
+          chips: ['Unaite event', 'Emmanuel Ameisen (Anthropic)', '176 applied / 115 seats']
+        },
+
+        /* --- VERB: PLAY --- */
+        {
+          id: 'elsewhere-chess',
+          verb: 'play',
+          subject: 'Chess',
+          paletteGroup: 'Elsewhere',
+          badge: 'Elsewhere',
+          tag: 'Elsewhere / Chess',
+          object: 'knight',
+          summary: 'Chess.',
+          chips: ['Chess']
+        },
+        {
+          id: 'elsewhere-f1',
+          verb: 'play',
+          subject: 'Formula 1 & Statistics',
+          paletteGroup: 'Elsewhere',
+          badge: 'Elsewhere',
+          tag: 'Elsewhere / Motorsport',
+          object: 'f1',
+          summary: 'Formula 1 and its statistics.',
+          chips: ['Formula 1', 'Statistics']
+        }
+      ];
+
+      const SOCIAL_LINKS = [
+        {
+          id: 'link-email',
+          kind: 'link',
+          paletteGroup: 'Contact & Links',
+          title: 'Email Adam Zeraiki',
+          badge: 'adamzeraiki@gmail.com',
+          summary: 'Direct email: adamzeraiki@gmail.com.',
+          url: 'mailto:adamzeraiki@gmail.com',
+          chips: ['Email']
+        },
+        {
+          id: 'link-github',
+          kind: 'link',
+          paletteGroup: 'Contact & Links',
+          title: 'GitHub',
+          badge: 'github.com/Azzbee',
+          summary: 'Open-source work including Lattice and Noura.',
+          url: 'https://github.com/Azzbee',
+          chips: ['GitHub', 'Azzbee']
+        },
+        {
+          id: 'link-linkedin',
+          kind: 'link',
+          paletteGroup: 'Contact & Links',
+          title: 'LinkedIn',
+          badge: 'adam-zeraiki',
+          summary: 'LinkedIn profile for Adam Zeraiki.',
+          url: 'https://linkedin.com/in/adam-zeraiki',
+          chips: ['LinkedIn']
+        },
+        {
+          id: 'link-lattice-repo',
+          kind: 'link',
+          paletteGroup: 'Contact & Links',
+          title: 'Lattice Repository',
+          badge: 'Azzbee/Builddddd',
+          summary: 'Scientific literature knowledge graph repository on GitHub.',
+          url: 'https://github.com/Azzbee/Builddddd',
+          chips: ['GitHub Repo', 'Lattice']
+        },
+        {
+          id: 'link-noura-repo',
+          kind: 'link',
+          paletteGroup: 'Contact & Links',
+          title: 'Noura Repository',
+          badge: 'noura-safe-city-walks',
+          summary: 'Safe walking routes in Paris repository on GitHub.',
+          url: 'https://github.com/Azzbee/noura-safe-city-walks',
+          chips: ['GitHub Repo', 'Noura']
+        }
+      ];
+
+      const RENDER_MODES = [
+        { id: 'glyph', label: 'Glyph' },
+        { id: 'braille', label: 'Braille' },
+        { id: 'studio3d', label: '3D' }
+      ];
+
+      /* -----------------------------------------------------------------------
+       * 2. APPLICATION STATE & REDUCED MOTION HANDLING
+       * ---------------------------------------------------------------------*/
+      const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let prefersReducedMotion = motionMedia.matches;
+
+      const state = {
+        activeItemId: 'adam-zeraiki',
+        renderModeIndex: 0, // 0: glyph, 1: braille, 2: studio3d
+        autoRotate: !prefersReducedMotion,
+        pulseEnergy: 0,
+        staticPulseToggle: false,
+        swapScale: 1,
+        yaw: 0.42,
+        pitch: 0.14,
+        targetYaw: 0.42,
+        targetPitch: 0.14,
+        isDragging: false,
+        dragX: 0,
+        dragY: 0,
+        paletteOpen: false,
+        paletteSelectedIndex: 0,
+        filteredPaletteEntries: []
+      };
+
+      let engine = null;
+
+      motionMedia.addEventListener('change', (e) => {
+        prefersReducedMotion = e.matches;
+        if (prefersReducedMotion) {
+          state.autoRotate = false;
+        }
+        if (engine) engine.renderOnce();
+      });
+
+      /* -----------------------------------------------------------------------
+       * 3. HELPER UTILITIES (TOAST, CLIPBOARD, PLATFORM SHORTCUT LABEL)
+       * ---------------------------------------------------------------------*/
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          el.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2300);
+      }
+
+      function copyEmailToClipboard() {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = 'adamzeraiki@gmail.com';
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Copied adamzeraiki@gmail.com');
+        } catch (err) {
+          showToast('Email: adamzeraiki@gmail.com');
+        }
+      }
+
+      function getActiveItem() {
+        return ITEMS.find((i) => i.id === state.activeItemId) || ITEMS[0];
+      }
+
+      /* -----------------------------------------------------------------------
+       * 4. BREADCRUMB DROPDOWNS & ACTIVE ITEM SELECTION
+       * ---------------------------------------------------------------------*/
+      const btnVerb = document.getElementById('btn-verb');
+      const btnSubject = document.getElementById('btn-subject');
+      const menuVerb = document.getElementById('menu-verb');
+      const menuSubject = document.getElementById('menu-subject');
+
+      function closeDropdowns() {
+        menuVerb?.classList.add('hidden');
+        menuSubject?.classList.add('hidden');
+        btnVerb?.setAttribute('aria-expanded', 'false');
+        btnSubject?.setAttribute('aria-expanded', 'false');
+      }
+
+      function renderVerbMenu() {
+        if (!menuVerb) return;
+        const active = getActiveItem();
+        menuVerb.innerHTML = '';
+
+        VERBS.forEach((v) => {
+          const count = ITEMS.filter((it) => it.verb === v.id).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'option');
+          btn.className = 'menu-item' + (v.id === active.verb ? ' is-current' : '');
+          btn.innerHTML =
+            '<span class="flex flex-col items-start min-w-0">' +
+              '<span class="font-mono text-xs ' + (v.id === active.verb ? 'text-[#EB6A38]' : 'text-[#F4F1EA]') + '">' + v.label + '</span>' +
+              '<span class="text-[11px] text-[#F4F1EA]/42 truncate max-w-full">' + v.hint + '</span>' +
+            '</span>' +
+            '<span class="font-mono text-[10px] text-[#F4F1EA]/35 shrink-0">' + count + '</span>';
+
+          btn.addEventListener('click', () => {
+            const firstOfVerb = ITEMS.find((it) => it.verb === v.id);
+            if (firstOfVerb) {
+              selectItem(firstOfVerb.id, true);
+            }
+            closeDropdowns();
+          });
+          menuVerb.appendChild(btn);
+        });
+      }
+
+      function renderSubjectMenu() {
+        if (!menuSubject) return;
+        const active = getActiveItem();
+        const groupItems = ITEMS.filter((it) => it.verb === active.verb);
+        menuSubject.innerHTML = '';
+
+        groupItems.forEach((item) => {
+          const isCurrent = item.id === active.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'option');
+          btn.className = 'menu-item' + (isCurrent ? ' is-current bg-white/[0.06]' : '');
+          btn.innerHTML =
+            '<span class="flex items-center gap-2 min-w-0">' +
+              '<span class="w-1.5 h-1.5 rounded-full shrink-0 ' + (isCurrent ? 'bg-[#EB6A38]' : 'bg-white/20') + '"></span>' +
+              '<span class="text-xs truncate">' + item.subject + '</span>' +
+            '</span>' +
+            '<span class="font-mono text-[10px] text-[#F4F1EA]/40 shrink-0">' + item.badge + '</span>';
+
+          btn.addEventListener('click', () => {
+            selectItem(item.id, true);
+            closeDropdowns();
+          });
+          menuSubject.appendChild(btn);
+        });
+      }
+
+      function selectItem(itemId, fireSwapFeedback) {
+        const item = ITEMS.find((i) => i.id === itemId);
+        if (!item) return;
+
+        const prevObject = getActiveItem().object;
+        state.activeItemId = item.id;
+
+        // Update Breadcrumb Labels
+        const verbLabel = document.getElementById('verb-label');
+        const subjectLabel = document.getElementById('subject-label');
+        if (verbLabel) verbLabel.textContent = item.verb;
+        if (subjectLabel) subjectLabel.textContent = item.subject;
+
+        // Update Bottom Whisper Copy
+        const tagEl = document.getElementById('caption-tag');
+        const objEl = document.getElementById('caption-object');
+        const bodyEl = document.getElementById('caption-body');
+        const linkEl = document.getElementById('caption-link');
+        const linkLabelEl = document.getElementById('caption-link-label');
+        const pulseLabelEl = document.getElementById('pulse-label');
+
+        const objMeta = OBJECT_META[item.object] || OBJECT_META.core;
+        if (tagEl) tagEl.textContent = item.tag;
+        if (objEl) objEl.textContent = objMeta.name;
+        if (bodyEl) bodyEl.textContent = item.summary;
+        if (pulseLabelEl) pulseLabelEl.textContent = objMeta.actionLabel;
+
+        if (linkEl && linkLabelEl) {
+          if (item.url) {
+            linkEl.href = item.url;
+            linkLabelEl.textContent = item.urlLabel || 'Open link';
+            linkEl.classList.remove('hidden');
+            linkEl.classList.add('inline-flex');
+          } else {
+            linkEl.classList.add('hidden');
+            linkEl.classList.remove('inline-flex');
+          }
+        }
+
+        // Swap Active 3D Sculpture
+        if (engine) {
+          engine.setObject(item.object, fireSwapFeedback && prevObject !== item.object);
+        }
+      }
+
+      function stepItem(delta) {
+        const idx = ITEMS.findIndex((i) => i.id === state.activeItemId);
+        const nextIdx = (idx + delta + ITEMS.length) % ITEMS.length;
+        selectItem(ITEMS[nextIdx].id, true);
+      }
+
+      function triggerPulse() {
+        if (prefersReducedMotion) {
+          state.staticPulseToggle = !state.staticPulseToggle;
+          state.pulseEnergy = state.staticPulseToggle ? 1 : 0;
+          if (engine) engine.renderOnce();
+        } else {
+          state.pulseEnergy = 1.0;
+        }
+      }
+
+      function cycleRenderMode() {
+        state.renderModeIndex = (state.renderModeIndex + 1) % RENDER_MODES.length;
+        const mode = RENDER_MODES[state.renderModeIndex];
+        const labelEl = document.getElementById('render-mode-label');
+        if (labelEl) labelEl.textContent = mode.label;
+        if (engine) engine.setRenderMode(mode.id);
+      }
+
+      btnVerb?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !menuVerb.classList.contains('hidden');
+        closeDropdowns();
+        if (!isOpen) {
+          renderVerbMenu();
+          menuVerb.classList.remove('hidden');
+          btnVerb.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      btnSubject?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !menuSubject.classList.contains('hidden');
+        closeDropdowns();
+        if (!isOpen) {
+          renderSubjectMenu();
+          menuSubject.classList.remove('hidden');
+          btnSubject.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#btn-verb, #menu-verb, #btn-subject, #menu-subject')) {
+          closeDropdowns();
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+       * 5. COMMAND PALETTE (CMD/CTRL + K) WITH LIVE FUZZY FILTER & INSPECTOR
+       * ---------------------------------------------------------------------*/
+      const paletteEl = document.getElementById('command-palette');
+      const paletteSearch = document.getElementById('palette-search');
+      const paletteList = document.getElementById('palette-list');
+
+      function buildAllPaletteEntries() {
+        const actions = [
+          {
+            id: 'act-pulse',
+            kind: 'action',
+            paletteGroup: 'Actions',
+            title: 'Trigger object pulse',
+            badge: 'Space',
+            summary: 'Fires the active 3D sculpture\'s domain-native motion impulse.',
+            chips: ['Spacebar'],
+            run: () => {
+              closePalette();
+              triggerPulse();
+            }
+          },
+          {
+            id: 'act-render',
+            kind: 'action',
+            paletteGroup: 'Actions',
+            title: 'Cycle render style (Glyph / Braille / Studio 3D)',
+            badge: 'M',
+            summary: 'Switches the live 3D object between high-DPI shaded Glyph Matrix, Unicode Braille Stipple, and direct Studio 3D.',
+            chips: ['Glyph Matrix', 'Braille Stipple', 'Studio 3D'],
+            run: () => {
+              cycleRenderMode();
+              showToast('Render mode: ' + RENDER_MODES[state.renderModeIndex].label);
+              closePalette();
+            }
+          },
+          {
+            id: 'act-rotate',
+            kind: 'action',
+            paletteGroup: 'Actions',
+            title: state.autoRotate ? 'Pause auto-rotation' : 'Resume auto-rotation',
+            badge: 'R',
+            summary: 'Toggles continuous gentle rotation on the living 3D sculpture.',
+            chips: ['Motion control'],
+            run: () => {
+              state.autoRotate = !state.autoRotate;
+              showToast(state.autoRotate ? 'Auto-rotation resumed' : 'Auto-rotation paused');
+              closePalette();
+            }
+          },
+          {
+            id: 'act-copy-email',
+            kind: 'action',
+            paletteGroup: 'Actions',
+            title: 'Copy email address',
+            badge: 'adamzeraiki@gmail.com',
+            summary: 'Copies adamzeraiki@gmail.com to the clipboard.',
+            chips: ['Clipboard'],
+            run: () => {
+              copyEmailToClipboard();
+              closePalette();
+            }
+          }
+        ];
+
+        const itemEntries = ITEMS.map((it) => ({
+          id: it.id,
+          kind: 'item',
+          paletteGroup: it.paletteGroup,
+          title: it.subject,
+          subtitle: 'I > ' + it.verb + ' > ' + it.subject,
+          badge: it.badge,
+          summary: it.summary,
+          chips: it.chips || [],
+          object: it.object,
+          url: it.url,
+          run: () => {
+            selectItem(it.id, true);
+            closePalette();
+          }
+        }));
+
+        const linkEntries = SOCIAL_LINKS.map((lk) => ({
+          id: lk.id,
+          kind: 'link',
+          paletteGroup: lk.paletteGroup,
+          title: lk.title,
+          badge: lk.badge,
+          summary: lk.summary,
+          chips: lk.chips || [],
+          url: lk.url,
+          run: () => {
+            closePalette();
+            if (lk.url.startsWith('mailto:')) {
+              window.location.href = lk.url;
+            } else {
+              window.open(lk.url, '_blank', 'noopener,noreferrer');
+            }
+          }
+        }));
+
+        return [...itemEntries, ...actions, ...linkEntries];
+      }
+
+      function updateInspector(entry) {
+        if (!entry) return;
+        const gEl = document.getElementById('insp-group');
+        const bEl = document.getElementById('insp-badge');
+        const tEl = document.getElementById('insp-title');
+        const bodyEl = document.getElementById('insp-body');
+        const metaEl = document.getElementById('insp-meta');
+        const objEl = document.getElementById('insp-object');
+
+        if (gEl) gEl.textContent = entry.paletteGroup;
+        if (bEl) bEl.textContent = entry.badge || '';
+        if (tEl) tEl.textContent = entry.title;
+        if (bodyEl) bodyEl.textContent = entry.summary || '';
+        if (objEl) {
+          if (entry.object && OBJECT_META[entry.object]) {
+            objEl.textContent = '3D: ' + OBJECT_META[entry.object].name;
+          } else if (entry.kind === 'link') {
+            objEl.textContent = 'External / Direct link';
+          } else {
+            objEl.textContent = 'Stage action';
+          }
+        }
+        if (metaEl) {
+          metaEl.innerHTML = '';
+          (entry.chips || []).forEach((chip) => {
+            const span = document.createElement('span');
+            span.className = 'px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 font-mono text-[10px] text-[#F4F1EA]/75';
+            span.textContent = chip;
+            metaEl.appendChild(span);
+          });
+        }
+      }
+
+      function renderPaletteList(query) {
+        if (!paletteList) return;
+        const q = (query || '').trim().toLowerCase();
+        const all = buildAllPaletteEntries();
+
+        const filtered = !q
+          ? all
+          : all.filter((e) => {
+              const hay = [
+                e.title,
+                e.paletteGroup,
+                e.badge,
+                e.summary,
+                (e.chips || []).join(' '),
+                e.url || ''
+              ].join(' ').toLowerCase();
+              return hay.includes(q);
+            });
+
+        state.filteredPaletteEntries = filtered;
+        if (state.paletteSelectedIndex >= filtered.length) {
+          state.paletteSelectedIndex = 0;
+        }
+
+        paletteList.innerHTML = '';
+
+        if (!filtered.length) {
+          const empty = document.createElement('div');
+          empty.className = 'py-10 text-center font-mono text-xs text-[#F4F1EA]/45';
+          empty.textContent = 'No matching entries';
+          paletteList.appendChild(empty);
+          return;
+        }
+
+        const groupOrder = [
+          'Now & Identity',
+          'Built',
+          'Research',
+          'Roles',
+          'Unaite\'s Events',
+          'Elsewhere',
+          'Actions',
+          'Contact & Links'
+        ];
+
+        const grouped = new Map();
+        groupOrder.forEach((g) => grouped.set(g, []));
+        filtered.forEach((entry, flatIndex) => {
+          const g = grouped.has(entry.paletteGroup) ? entry.paletteGroup : 'Actions';
+          grouped.get(g).push({ entry, flatIndex });
+        });
+
+        grouped.forEach((rows, groupName) => {
+          if (!rows.length) return;
+          const section = document.createElement('div');
+          section.className = 'space-y-1';
+
+          const heading = document.createElement('div');
+          heading.className = 'px-2.5 pt-1 pb-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F4F1EA]/40';
+          heading.textContent = groupName;
+          section.appendChild(heading);
+
+          rows.forEach(({ entry, flatIndex }) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.flatIndex = String(flatIndex);
+            const isSelected = flatIndex === state.paletteSelectedIndex;
+            const isCurrentActive = entry.kind === 'item' && entry.id === state.activeItemId;
+            btn.className = 'palette-item' + (isSelected ? ' is-active' : '');
+            btn.innerHTML =
+              '<span class="flex items-center gap-2.5 min-w-0">' +
+                '<span class="w-1.5 h-1.5 rounded-full shrink-0 ' + (isCurrentActive ? 'bg-[#EB6A38]' : entry.kind === 'link' ? 'bg-[#38BDF8]/80' : 'bg-white/25') + '"></span>' +
+                '<span class="text-xs sm:text-[13px] truncate">' + entry.title + '</span>' +
+              '</span>' +
+              '<span class="font-mono text-[10px] text-[#F4F1EA]/45 shrink-0 max-w-[42%] truncate">' + (entry.badge || '') + '</span>';
+
+            btn.addEventListener('mouseenter', () => {
+              state.paletteSelectedIndex = flatIndex;
+              syncPaletteHighlight(false);
+            });
+
+            btn.addEventListener('click', () => {
+              entry.run();
+            });
+
+            section.appendChild(btn);
+          });
+
+          paletteList.appendChild(section);
+        });
+
+        updateInspector(filtered[state.paletteSelectedIndex]);
+      }
+
+      function syncPaletteHighlight(scrollIntoView) {
+        if (!paletteList) return;
+        const buttons = paletteList.querySelectorAll('.palette-item');
+        buttons.forEach((b) => {
+          const active = Number(b.dataset.flatIndex) === state.paletteSelectedIndex;
+          b.classList.toggle('is-active', active);
+          if (active && scrollIntoView) {
+            b.scrollIntoView({ block: 'nearest' });
+          }
+        });
+        updateInspector(state.filteredPaletteEntries[state.paletteSelectedIndex]);
+      }
+
+      function openPalette() {
+        if (!paletteEl) return;
+        closeDropdowns();
+        state.paletteOpen = true;
+        state.paletteSelectedIndex = 0;
+        paletteEl.classList.remove('hidden');
+        if (paletteSearch) {
+          paletteSearch.value = '';
+          renderPaletteList('');
+          setTimeout(() => paletteSearch.focus(), 20);
+        }
+      }
+
+      function closePalette() {
+        if (!paletteEl) return;
+        state.paletteOpen = false;
+        paletteEl.classList.add('hidden');
+      }
+
+      document.getElementById('btn-open-palette')?.addEventListener('click', openPalette);
+      document.getElementById('btn-close-palette')?.addEventListener('click', closePalette);
+      paletteEl?.addEventListener('click', (e) => {
+        if (e.target === paletteEl) closePalette();
+      });
+
+      paletteSearch?.addEventListener('input', (e) => {
+        state.paletteSelectedIndex = 0;
+        renderPaletteList(e.target.value);
+      });
+
+      /* -----------------------------------------------------------------------
+       * 6. GLOBAL KEYBOARD SHORTCUTS (CMD/CTRL+K, SPACE, M, R, ARROWS, ESC)
+       * ---------------------------------------------------------------------*/
+      window.addEventListener('keydown', (e) => {
+        // Cmd+K or Ctrl+K toggles Command Palette
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (state.paletteOpen) closePalette();
+          else openPalette();
+          return;
+        }
+
+        // Inside Command Palette navigation
+        if (state.paletteOpen) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closePalette();
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            const len = state.filteredPaletteEntries.length;
+            if (len) {
+              state.paletteSelectedIndex = (state.paletteSelectedIndex + 1) % len;
+              syncPaletteHighlight(true);
+            }
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            const len = state.filteredPaletteEntries.length;
+            if (len) {
+              state.paletteSelectedIndex = (state.paletteSelectedIndex - 1 + len) % len;
+              syncPaletteHighlight(true);
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const chosen = state.filteredPaletteEntries[state.paletteSelectedIndex];
+            if (chosen) chosen.run();
+          }
+          return;
+        }
+
+        // Stage Keyboard Shortcuts when no text input is focused
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+
+        if (e.key === 'Escape') {
+          closeDropdowns();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          triggerPulse();
+        } else if (e.key.toLowerCase() === 'm') {
+          e.preventDefault();
+          cycleRenderMode();
+        } else if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          state.autoRotate = !state.autoRotate;
+          showToast(state.autoRotate ? 'Auto-rotation resumed' : 'Auto-rotation paused');
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepItem(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepItem(-1);
+        }
+      });
+
+      document.getElementById('btn-pulse')?.addEventListener('click', triggerPulse);
+      document.getElementById('btn-render-mode')?.addEventListener('click', cycleRenderMode);
+      document.getElementById('btn-prev')?.addEventListener('click', () => stepItem(-1));
+      document.getElementById('btn-next')?.addEventListener('click', () => stepItem(1));
+
+      // Platform-appropriate shortcut badge
+      const shortcutBadge = document.getElementById('palette-shortcut');
+      if (shortcutBadge) {
+        const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+        shortcutBadge.textContent = isMac ? '⌘K' : 'Ctrl K';
+      }
+
+      /* -----------------------------------------------------------------------
+       * 7. EIGHT BESPOKE THREE.JS SCULPTURES (UNMISTAKABLY ADAM ZERAIKI)
+       *    Each sculpture responds to Spacebar pulse energy (p in [0..1]).
+       * ---------------------------------------------------------------------*/
+      function buildSculptures() {
+        const mats = {
+          ivory: new THREE.MeshStandardMaterial({
+            color: 0xF4F1EA,
+            roughness: 0.24,
+            metalness: 0.14
+          }),
+          titanium: new THREE.MeshStandardMaterial({
+            color: 0x9CA3B2,
+            roughness: 0.30,
+            metalness: 0.80
+          }),
+          graphite: new THREE.MeshStandardMaterial({
+            color: 0x4A5161,
+            roughness: 0.38,
+            metalness: 0.68
+          }),
+          brass: new THREE.MeshStandardMaterial({
+            color: 0xE7B75F,
+            roughness: 0.22,
+            metalness: 0.85,
+            emissive: 0x3B2305,
+            emissiveIntensity: 0.25
+          }),
+          amber: new THREE.MeshStandardMaterial({
+            color: 0xFF814E,
+            emissive: 0xEB6A38,
+            emissiveIntensity: 0.85,
+            roughness: 0.22,
+            metalness: 0.25
+          }),
+          cyan: new THREE.MeshStandardMaterial({
+            color: 0x7DD3FC,
+            emissive: 0x0EA5E9,
+            emissiveIntensity: 0.78,
+            roughness: 0.22,
+            metalness: 0.2
+          }),
+          membrane: new THREE.MeshStandardMaterial({
+            color: 0x93C5FD,
+            roughness: 0.18,
+            metalness: 0.12,
+            transparent: true,
+            opacity: 0.52,
+            wireframe: false
+          }),
+          wireCyan: new THREE.MeshBasicMaterial({
+            color: 0x38BDF8,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.55
+          })
+        };
+
+        const sculptures = {};
+
+        /* 1. MULTI-AGENT CORE */
+        (function () {
+          const g = new THREE.Group();
+          const r1 = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.068, 18, 64), mats.brass);
+          const r2 = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.056, 18, 56), mats.ivory);
+          const r3 = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.046, 16, 48), mats.cyan);
+          r2.rotation.x = Math.PI / 3;
+          r3.rotation.y = Math.PI / 3;
+          const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), mats.amber);
+
+          const orbits = [];
+          const orbGeo = new THREE.SphereGeometry(0.095, 16, 16);
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            const m = new THREE.Mesh(orbGeo, i % 2 === 0 ? mats.amber : mats.cyan);
+            const base = new THREE.Vector3(Math.cos(a) * 0.96, Math.sin(a * 2) * 0.42, Math.sin(a) * 0.96);
+            m.position.copy(base);
+            m.userData.base = base;
+            orbits.push(m);
+            g.add(m);
+          }
+          g.add(r1, r2, r3, core);
+
+          g.userData.update = (t, p) => {
+            const boost = 1 + p * 2.8;
+            r1.rotation.z = t * 0.35 + p * 1.4;
+            r2.rotation.y = -t * 0.52 - p * 1.9;
+            r3.rotation.x = t * 0.64 + p * 2.3;
+            r1.scale.setScalar(1 + p * 0.14);
+            r2.scale.setScalar(1 + p * 0.09);
+            core.rotation.y = t * 0.8 + p * 3.0;
+            core.scale.setScalar(1 + p * 0.28);
+            orbits.forEach((o, i) => {
+              const s = 1 + p * (0.34 + 0.06 * (i % 3));
+              o.position.copy(o.userData.base).multiplyScalar(s);
+            });
+            return boost;
+          };
+          sculptures.core = g;
+        })();
+
+        /* 2. PARAMETER / GRAPHRAG LATTICE */
+        (function () {
+          const g = new THREE.Group();
+          const outer = new THREE.Mesh(new THREE.IcosahedronGeometry(1.18, 1), mats.wireCyan);
+          g.add(outer);
+
+          const nodes = [];
+          const posAttr = new THREE.IcosahedronGeometry(1.12, 1).attributes.position;
+          const seen = new Set();
+          const nGeo = new THREE.SphereGeometry(0.082, 14, 14);
+          for (let i = 0; i < posAttr.count; i++) {
+            const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
+            const key = vx.toFixed(2) + ',' + vy.toFixed(2) + ',' + vz.toFixed(2);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const isPlanted = nodes.length % 5 === 0;
+            const n = new THREE.Mesh(nGeo, isPlanted ? mats.amber : mats.ivory);
+            const base = new THREE.Vector3(vx, vy, vz);
+            n.position.copy(base);
+            n.userData = { base, isPlanted };
+            nodes.push(n);
+            g.add(n);
+          }
+
+          const innerCube = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 0.68), mats.brass);
+          g.add(innerCube);
+
+          g.userData.update = (t, p) => {
+            innerCube.rotation.x = t * 0.45 + p * 1.8;
+            innerCube.rotation.y = t * 0.55 - p * 1.5;
+            innerCube.scale.setScalar(1 + p * 0.25);
+            outer.scale.setScalar(1 + p * 0.16);
+            nodes.forEach((n, idx) => {
+              const offset = n.userData.isPlanted ? (1 + p * 0.42) : (1 + p * 0.14);
+              n.position.copy(n.userData.base).multiplyScalar(offset);
+              const ns = n.userData.isPlanted ? (1 + p * 0.55 + Math.sin(t * 3 + idx) * 0.08) : 1;
+              n.scale.setScalar(ns);
+            });
+          };
+          sculptures.lattice = g;
+        })();
+
+        /* 3. SKINPERTURB VIRTUAL CELL */
+        (function () {
+          const g = new THREE.Group();
+          const memGeo = new THREE.IcosahedronGeometry(1.16, 3);
+          const pos = memGeo.attributes.position;
+          const orig = new Float32Array(pos.array.length);
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+            const n = 1 + 0.07 * Math.sin(x * 3.1) * Math.cos(y * 3.1);
+            pos.setXYZ(i, x * n, y * n, z * n);
+          }
+          orig.set(pos.array);
+          memGeo.computeVertexNormals();
+
+          const membrane = new THREE.Mesh(memGeo, mats.membrane);
+          const cage = new THREE.Mesh(memGeo, mats.wireCyan);
+          const nucleus = new THREE.Mesh(new THREE.IcosahedronGeometry(0.46, 2), mats.amber);
+          g.add(membrane, cage, nucleus);
+
+          const ligands = [];
+          const lGeo = new THREE.SphereGeometry(0.08, 12, 12);
+          for (let i = 0; i < 14; i++) {
+            const phi = Math.acos(1 - (2 * (i + 0.5)) / 14);
+            const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+            const r = 1.42;
+            const base = new THREE.Vector3(
+              r * Math.sin(phi) * Math.cos(theta),
+              r * Math.cos(phi),
+              r * Math.sin(phi) * Math.sin(theta)
+            );
+            const m = new THREE.Mesh(lGeo, i % 3 === 0 ? mats.amber : mats.cyan);
+            m.position.copy(base);
+            m.userData.base = base;
+            ligands.push(m);
+            g.add(m);
+          }
+
+          g.userData.update = (t, p) => {
+            const arr = memGeo.attributes.position.array;
+            for (let i = 0; i < arr.length; i += 3) {
+              const bx = orig[i], by = orig[i + 1], bz = orig[i + 2];
+              const wave = p > 0.01 ? (1 + p * 0.16 * Math.sin(by * 5.2 - t * 9.0)) : 1;
+              arr[i] = bx * wave;
+              arr[i + 1] = by * wave;
+              arr[i + 2] = bz * wave;
+            }
+            memGeo.attributes.position.needsUpdate = true;
+            nucleus.scale.setScalar(1 + Math.sin(t * 2.2) * 0.05 + p * 0.25);
+            ligands.forEach((l, i) => {
+              const pull = 1 - p * 0.26 * Math.sin((i + 1) * 0.8);
+              l.position.copy(l.userData.base).multiplyScalar(pull);
+            });
+          };
+          sculptures.cell = g;
+        })();
+
+        /* 4. PEDAGOGICAL SPECTRUM PRISM (7 AXES + 13 MODEL NODES) */
+        (function () {
+          const g = new THREE.Group();
+          const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.0, 0.52, 1.35, 7), mats.ivory);
+          spire.position.y = 0.675;
+          const spireBot = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.0, 1.35, 7), mats.titanium);
+          spireBot.position.y = -0.675;
+          g.add(spire, spireBot);
+
+          const axisRings = [];
+          for (let i = 0; i < 7; i++) {
+            const r = 0.66 + (i % 3) * 0.24;
+            const ring = new THREE.Mesh(
+              new THREE.TorusGeometry(r, 0.026, 12, 56),
+              i % 2 === 0 ? mats.amber : mats.cyan
+            );
+            const baseY = (i - 3) * 0.22;
+            ring.position.y = baseY;
+            ring.rotation.x = Math.PI / 2 + (i - 3) * 0.12;
+            ring.userData = { baseY, idx: i };
+            axisRings.push(ring);
+            g.add(ring);
+          }
+
+          const modelNodes = [];
+          const mGeo = new THREE.SphereGeometry(0.068, 12, 12);
+          for (let i = 0; i < 13; i++) {
+            const a = (i / 13) * Math.PI * 2;
+            const y = ((i % 5) - 2) * 0.34;
+            const rad = 1.24;
+            const m = new THREE.Mesh(mGeo, i % 3 === 0 ? mats.amber : mats.ivory);
+            const base = new THREE.Vector3(Math.cos(a) * rad, y, Math.sin(a) * rad);
+            m.position.copy(base);
+            m.userData = { a, y, rad };
+            modelNodes.push(m);
+            g.add(m);
+          }
+
+          g.userData.update = (t, p) => {
+            axisRings.forEach((ring) => {
+              const spread = 1 + p * 0.85;
+              ring.position.y = ring.userData.baseY * spread;
+              ring.rotation.z = t * 0.35 + ring.userData.idx * 0.4 + p * 1.2;
+              ring.scale.setScalar(1 + p * 0.16);
+            });
+            modelNodes.forEach((m) => {
+              const a = m.userData.a + t * 0.25 + p * 0.9;
+              const rad = m.userData.rad * (1 + p * 0.2);
+              m.position.set(Math.cos(a) * rad, m.userData.y * (1 + p * 0.5), Math.sin(a) * rad);
+            });
+          };
+          sculptures.prism = g;
+        })();
+
+        /* 5. SURGICAL VISION OPTICAL LENS */
+        (function () {
+          const g = new THREE.Group();
+          const pts = [
+            new THREE.Vector2(0.0, -0.82),
+            new THREE.Vector2(0.68, -0.82),
+            new THREE.Vector2(0.76, -0.70),
+            new THREE.Vector2(0.76, -0.26),
+            new THREE.Vector2(0.88, -0.18),
+            new THREE.Vector2(0.88, 0.34),
+            new THREE.Vector2(0.98, 0.44),
+            new THREE.Vector2(0.98, 0.74),
+            new THREE.Vector2(0.82, 0.78),
+            new THREE.Vector2(0.76, 0.52)
+          ];
+          const barrel = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), mats.titanium);
+          barrel.rotation.x = Math.PI / 2;
+
+          const focusRing = new THREE.Mesh(new THREE.TorusGeometry(0.90, 0.044, 16, 48), mats.brass);
+          focusRing.position.z = 0.08;
+          const frontRing = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.036, 16, 48), mats.amber);
+          frontRing.position.z = 0.58;
+
+          const glass = new THREE.Mesh(
+            new THREE.SphereGeometry(0.78, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.38),
+            mats.cyan
+          );
+          glass.rotation.x = Math.PI / 2;
+          glass.position.z = 0.02;
+
+          const reticle = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.024, 12, 40), mats.amber);
+          reticle.position.z = 0.86;
+
+          g.add(barrel, focusRing, frontRing, glass, reticle);
+
+          g.userData.update = (t, p) => {
+            focusRing.position.z = 0.08 + p * 0.24;
+            frontRing.position.z = 0.58 + p * 0.26;
+            reticle.scale.setScalar(1 - p * 0.38);
+            reticle.rotation.z = t * 0.6 + p * 2.2;
+          };
+          sculptures.lens = g;
+        })();
+
+        /* 6. EUROPEAN HUB ARMILLARY */
+        (function () {
+          const g = new THREE.Group();
+          const globe = new THREE.Mesh(new THREE.IcosahedronGeometry(0.76, 2), mats.graphite);
+          const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(0.78, 2), mats.wireCyan);
+          const eq = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.042, 16, 64), mats.brass);
+          eq.rotation.x = Math.PI / 2.25;
+          const m1 = new THREE.Mesh(new THREE.TorusGeometry(1.14, 0.034, 16, 56), mats.ivory);
+          m1.rotation.y = 0.45;
+          const m2 = new THREE.Mesh(new THREE.TorusGeometry(1.14, 0.03, 16, 56), mats.brass);
+          m2.rotation.y = -0.82;
+          m2.rotation.x = 0.32;
+
+          // Three European hubs (Paris, Dublin, Stockholm) + arcs
+          const hubs = [
+            new THREE.Vector3(0.32, 0.62, 0.46),
+            new THREE.Vector3(-0.38, 0.68, 0.32),
+            new THREE.Vector3(0.48, 0.72, -0.18)
+          ];
+          const beacons = [];
+          const bGeo = new THREE.SphereGeometry(0.095, 14, 14);
+          hubs.forEach((h) => {
+            const b = new THREE.Mesh(bGeo, mats.amber);
+            b.position.copy(h);
+            beacons.push(b);
+            g.add(b);
+          });
+
+          [[0, 1], [0, 2], [1, 2]].forEach(([a, b]) => {
+            const mid = hubs[a].clone().add(hubs[b]).multiplyScalar(0.5).normalize().multiplyScalar(1.26);
+            const arc = new THREE.Mesh(
+              new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(hubs[a], mid, hubs[b]), 22, 0.028, 8, false),
+              mats.amber
+            );
+            g.add(arc);
+          });
+
+          g.add(globe, cage, eq, m1, m2);
+          g.userData.update = (t, p) => {
+            eq.rotation.z = t * 0.35 + p * 1.8;
+            m1.rotation.x = p * 0.75;
+            m2.rotation.z = -p * 0.9;
+            beacons.forEach((b) => b.scale.setScalar(1 + p * 0.65));
+          };
+          sculptures.armillary = g;
+        })();
+
+        /* 7. ARCHITECTURAL CHESS KNIGHT */
+        (function () {
+          const g = new THREE.Group();
+          const basePts = [
+            new THREE.Vector2(0.0, 0.0),
+            new THREE.Vector2(0.76, 0.0),
+            new THREE.Vector2(0.78, 0.10),
+            new THREE.Vector2(0.66, 0.18),
+            new THREE.Vector2(0.62, 0.25),
+            new THREE.Vector2(0.50, 0.34),
+            new THREE.Vector2(0.52, 0.42),
+            new THREE.Vector2(0.40, 0.54),
+            new THREE.Vector2(0.36, 0.68),
+            new THREE.Vector2(0.0, 0.70)
+          ];
+          const base = new THREE.Mesh(new THREE.LatheGeometry(basePts, 36), mats.ivory);
+          base.position.y = -1.24;
+
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.044, 16, 40), mats.amber);
+          collar.rotation.x = Math.PI / 2;
+          collar.position.y = -0.84;
+
+          const shape = new THREE.Shape();
+          shape.moveTo(-0.36, -0.60);
+          shape.bezierCurveTo(-0.50, -0.10, -0.52, 0.50, -0.32, 0.92);
+          shape.bezierCurveTo(-0.20, 1.12, -0.04, 1.26, 0.08, 1.34);
+          shape.lineTo(0.18, 1.46);
+          shape.lineTo(0.25, 1.22);
+          shape.bezierCurveTo(0.50, 1.06, 0.70, 0.76, 0.74, 0.52);
+          shape.bezierCurveTo(0.76, 0.40, 0.65, 0.32, 0.54, 0.34);
+          shape.bezierCurveTo(0.40, 0.38, 0.28, 0.48, 0.19, 0.52);
+          shape.bezierCurveTo(0.17, 0.30, 0.32, 0.08, 0.40, -0.24);
+          shape.bezierCurveTo(0.45, -0.40, 0.40, -0.56, 0.32, -0.60);
+          shape.closePath();
+
+          const headGeo = new THREE.ExtrudeGeometry(shape, {
+            depth: 0.32,
+            bevelEnabled: true,
+            bevelSegments: 5,
+            bevelSize: 0.12,
+            bevelThickness: 0.13
+          });
+          headGeo.center();
+          const head = new THREE.Mesh(headGeo, mats.ivory);
+          head.position.set(0.06, 0.28, 0);
+
+          const crestCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.38, -0.56, 0),
+            new THREE.Vector3(-0.54, -0.02, 0),
+            new THREE.Vector3(-0.48, 0.56, 0),
+            new THREE.Vector3(-0.24, 1.04, 0),
+            new THREE.Vector3(0.04, 1.26, 0)
+          ]);
+          const crest = new THREE.Mesh(new THREE.TubeGeometry(crestCurve, 28, 0.055, 12, false), mats.amber);
+
+          g.add(base, collar, head, crest);
+          g.userData.update = (t, p) => {
+            g.position.y = Math.sin(p * Math.PI) * 0.42;
+            g.rotation.z = Math.sin(p * Math.PI) * 0.22;
+          };
+          sculptures.knight = g;
+        })();
+
+        /* 8. FORMULA 1 TELEMETRY STEERING WHEEL */
+        (function () {
+          const g = new THREE.Group();
+          const w = new THREE.Shape();
+          w.moveTo(-1.18, 0.58);
+          w.quadraticCurveTo(-0.62, 0.76, 0, 0.76);
+          w.quadraticCurveTo(0.62, 0.76, 1.18, 0.58);
+          w.quadraticCurveTo(1.40, 0.40, 1.38, 0.0);
+          w.quadraticCurveTo(1.36, -0.52, 1.08, -0.66);
+          w.quadraticCurveTo(0.64, -0.72, 0.46, -0.55);
+          w.quadraticCurveTo(0.0, -0.64, -0.46, -0.55);
+          w.quadraticCurveTo(-0.64, -0.72, -1.08, -0.66);
+          w.quadraticCurveTo(-1.36, -0.52, -1.38, 0.0);
+          w.quadraticCurveTo(-1.40, 0.40, -1.18, 0.58);
+
+          const holeL = new THREE.Path();
+          holeL.absellipse(-0.92, 0.04, 0.18, 0.30, 0, Math.PI * 2, true, 0);
+          w.holes.push(holeL);
+          const holeR = new THREE.Path();
+          holeR.absellipse(0.92, 0.04, 0.18, 0.30, 0, Math.PI * 2, true, 0);
+          w.holes.push(holeR);
+
+          const bodyGeo = new THREE.ExtrudeGeometry(w, {
+            depth: 0.18,
+            bevelEnabled: true,
+            bevelSegments: 4,
+            bevelSize: 0.04,
+            bevelThickness: 0.04
+          });
+          bodyGeo.center();
+          g.add(new THREE.Mesh(bodyGeo, mats.titanium));
+
+          const screen = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.46, 0.08), mats.cyan);
+          screen.position.set(0, 0.20, 0.12);
+          g.add(screen);
+
+          // Top RPM LED Bar (lights cascade on Spacebar)
+          const leds = [];
+          const ledGeo = new THREE.SphereGeometry(0.045, 10, 10);
+          for (let i = 0; i < 9; i++) {
+            const led = new THREE.Mesh(ledGeo, i < 5 ? mats.cyan : mats.amber);
+            led.position.set((i - 4) * 0.13, 0.56, 0.14);
+            leds.push(led);
+            g.add(led);
+          }
+
+          // Rotary Dials
+          [-0.38, 0, 0.38].forEach((x, idx) => {
+            const dial = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.105, 0.11, 0.12, 16),
+              idx === 1 ? mats.ivory : mats.amber
+            );
+            dial.rotation.x = Math.PI / 2;
+            dial.position.set(x, -0.25, 0.14);
+            g.add(dial);
+          });
+
+          // Rear Shift Paddles
+          const pGeo = new THREE.BoxGeometry(0.42, 0.18, 0.04);
+          const pL = new THREE.Mesh(pGeo, mats.brass);
+          pL.position.set(-0.68, 0.18, -0.20);
+          pL.rotation.y = 0.25;
+          const pR = pL.clone();
+          pR.position.x = 0.68;
+          pR.rotation.y = -0.25;
+          g.add(pL, pR);
+
+          g.userData.update = (t, p) => {
+            g.rotation.z = Math.sin(p * Math.PI * 2) * 0.24;
+            leds.forEach((led, i) => {
+              const s = 1 + p * (0.95 * Math.max(0, Math.sin(t * 14 - i * 0.55)));
+              led.scale.setScalar(s);
+            });
+          };
+          sculptures.f1 = g;
+        })();
+
+        return sculptures;
+      }
+
+      /* -----------------------------------------------------------------------
+       * 8. REAL-TIME WEBGL-TO-GLYPH / BRAILLE STIPPLE / STUDIO 3D ENGINE
+       * ---------------------------------------------------------------------*/
+      function initLivingStage() {
+        const viewport = document.getElementById('stage-viewport');
+        const webglLayer = document.getElementById('webgl-layer');
+        const glyphCanvas = document.getElementById('glyph-canvas');
+        if (!viewport || !webglLayer || !glyphCanvas || typeof THREE === 'undefined') return null;
+
+        try {
+          const ctx = glyphCanvas.getContext('2d', { alpha: true });
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+          camera.position.set(0, 0.04, 5.4);
+
+          const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance'
+          });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setClearColor(0x000000, 0);
+          webglLayer.appendChild(renderer.domElement);
+
+          // High-Contrast Sculptural Three-Point Lighting
+          const keyLight = new THREE.DirectionalLight(0xFFF6EB, 2.05);
+          keyLight.position.set(4.5, 5.5, 5.2);
+          scene.add(keyLight);
+
+          const rimCyan = new THREE.DirectionalLight(0x38BDF8, 1.35);
+          rimCyan.position.set(-5.2, 2.0, -2.5);
+          scene.add(rimCyan);
+
+          const rimAmber = new THREE.PointLight(0xEB6A38, 2.1, 20);
+          rimAmber.position.set(3.8, -3.2, 2.4);
+          scene.add(rimAmber);
+
+          const ambLight = new THREE.AmbientLight(0x384152, 0.65);
+          scene.add(ambLight);
+
+          const rig = new THREE.Group();
+          scene.add(rig);
+
+          const sculptures = buildSculptures();
+          let activeKey = 'core';
+          Object.keys(sculptures).forEach((k) => {
+            sculptures[k].visible = (k === activeKey);
+            rig.add(sculptures[k]);
+          });
+
+          // Offscreen RenderTarget & Buffers for Glyph / Braille Rasterization
+          let renderMode = 'glyph'; // 'glyph' | 'braille' | 'studio3d'
+          let viewW = 1;
+          let viewH = 1;
+          let cols = 100;
+          let rows = 56;
+          let fontSize = 10;
+          let charW = 6;
+          let charH = 10;
+          let sampleW = 100;
+          let sampleH = 56;
+          let renderTarget = null;
+          let pixelBuf = null;
+
+          const GLYPH_RAMP = ' .·:-=+*#%@';
+          const BRAILLE_BITS = [
+            [0x01, 0x08],
+            [0x02, 0x10],
+            [0x04, 0x20],
+            [0x40, 0x80]
+          ];
+
+          function rebuildTargets() {
+            viewW = Math.max(viewport.clientWidth, 1);
+            viewH = Math.max(viewport.clientHeight, 1);
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            glyphCanvas.width = Math.floor(viewW * dpr);
+            glyphCanvas.height = Math.floor(viewH * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            camera.aspect = viewW / viewH;
+            camera.fov = viewW < 520 ? 44 : 35;
+            camera.updateProjectionMatrix();
+            renderer.setSize(viewW, viewH, false);
+
+            // Responsive Character Grid Sizing (Crisp at both 390px and 1440px)
+            fontSize = viewW < 480 ? 8.5 : viewW < 960 ? 9.5 : 10.5;
+            charW = fontSize * 0.61;
+            charH = fontSize * 1.04;
+
+            cols = Math.max(46, Math.min(148, Math.floor(viewW / charW)));
+            rows = Math.max(30, Math.min(78, Math.floor(viewH / charH)));
+
+            sampleW = renderMode === 'braille' ? cols * 2 : cols;
+            sampleH = renderMode === 'braille' ? rows * 4 : rows;
+
+            if (renderTarget) renderTarget.dispose();
+            renderTarget = new THREE.WebGLRenderTarget(sampleW, sampleH, {
+              minFilter: THREE.LinearFilter,
+              magFilter: THREE.LinearFilter,
+              format: THREE.RGBAFormat
+            });
+            pixelBuf = new Uint8Array(sampleW * sampleH * 4);
+          }
+
+          function drawGlyphMatrix(pulse) {
+            ctx.clearRect(0, 0, viewW, viewH);
+            ctx.font = '500 ' + fontSize + 'px "JetBrains Mono", monospace';
+            ctx.textBaseline = 'top';
+
+            const offsetX = (viewW - cols * charW) * 0.5;
+            const offsetY = (viewH - rows * charH) * 0.5;
+            const rampLen = GLYPH_RAMP.length - 1;
+            let lastColor = '';
+
+            for (let row = 0; row < rows; row++) {
+              const srcY = sampleH - 1 - row;
+              const rowOffset = srcY * sampleW * 4;
+              const py = offsetY + row * charH;
+
+              for (let col = 0; col < cols; col++) {
+                const idx = rowOffset + col * 4;
+                const a = pixelBuf[idx + 3];
+                if (a < 24) continue;
+
+                const r = pixelBuf[idx];
+                const g = pixelBuf[idx + 1];
+                const b = pixelBuf[idx + 2];
+                const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                if (lum < 0.05) continue;
+
+                // Subtle luminance boost during Spacebar pulse
+                const boostedLum = Math.min(1, lum * (1.06 + pulse * 0.24));
+                const chIdx = Math.max(1, Math.min(rampLen, Math.floor(boostedLum * rampLen)));
+                const ch = GLYPH_RAMP[chIdx];
+
+                // Quantize color cleanly to keep Canvas fillStyle swaps minimal
+                const qr = Math.min(255, Math.round((r * 1.15) / 24) * 24);
+                const qg = Math.min(255, Math.round((g * 1.15) / 24) * 24);
+                const qb = Math.min(255, Math.round((b * 1.15) / 24) * 24);
+                const color = 'rgb(' + qr + ',' + qg + ',' + qb + ')';
+
+                if (color !== lastColor) {
+                  ctx.fillStyle = color;
+                  lastColor = color;
+                }
+                ctx.fillText(ch, offsetX + col * charW, py);
+              }
+            }
+          }
+
+          function drawBrailleStipple(pulse) {
+            ctx.clearRect(0, 0, viewW, viewH);
+            ctx.font = '400 ' + (fontSize * 1.06) + 'px "JetBrains Mono", monospace';
+            ctx.textBaseline = 'top';
+
+            const offsetX = (viewW - cols * charW) * 0.5;
+            const offsetY = (viewH - rows * charH) * 0.5;
+            const threshold = 0.075 - pulse * 0.02;
+            let lastColor = '';
+
+            for (let row = 0; row < rows; row++) {
+              const py = offsetY + row * charH;
+              for (let col = 0; col < cols; col++) {
+                let mask = 0;
+                let sr = 0, sg = 0, sb = 0, litCount = 0;
+
+                for (let dy = 0; dy < 4; dy++) {
+                  const sy = sampleH - 1 - (row * 4 + dy);
+                  const rBase = sy * sampleW * 4;
+                  for (let dx = 0; dx < 2; dx++) {
+                    const sx = col * 2 + dx;
+                    const idx = rBase + sx * 4;
+                    if (pixelBuf[idx + 3] < 24) continue;
+                    const r = pixelBuf[idx], g = pixelBuf[idx + 1], b = pixelBuf[idx + 2];
+                    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                    if (lum > threshold) {
+                      mask |= BRAILLE_BITS[dy][dx];
+                      sr += r;
+                      sg += g;
+                      sb += b;
+                      litCount++;
+                    }
+                  }
+                }
+
+                if (mask === 0) continue;
+
+                const qr = Math.min(255, Math.round(((sr / litCount) * 1.2) / 28) * 28);
+                const qg = Math.min(255, Math.round(((sg / litCount) * 1.2) / 28) * 28);
+                const qb = Math.min(255, Math.round(((sb / litCount) * 1.2) / 28) * 28);
+                const color = 'rgb(' + qr + ',' + qg + ',' + qb + ')';
+                if (color !== lastColor) {
+                  ctx.fillStyle = color;
+                  lastColor = color;
+                }
+                ctx.fillText(String.fromCharCode(0x2800 + mask), offsetX + col * charW, py);
+              }
+            }
+          }
+
+          const clock = new THREE.Clock();
+
+          function renderFrame(elapsed, instant) {
+            const k = instant ? 1 : 0.11;
+            const motion = prefersReducedMotion ? 0 : 1;
+
+            if (state.autoRotate && !state.isDragging && motion) {
+              state.targetYaw += 0.0055;
+            }
+
+            if (!prefersReducedMotion && state.pulseEnergy > 0.001) {
+              state.pulseEnergy *= 0.935;
+              if (state.pulseEnergy < 0.004) state.pulseEnergy = 0;
+            }
+
+            state.yaw += (state.targetYaw - state.yaw) * k;
+            state.pitch += (state.targetPitch - state.pitch) * k;
+            state.swapScale += (1 - state.swapScale) * (instant ? 1 : 0.15);
+
+            const activeObj = sculptures[activeKey];
+            if (activeObj) {
+              activeObj.position.set(0, 0, 0);
+              activeObj.rotation.set(0, 0, 0);
+              if (activeObj.userData.update) {
+                activeObj.userData.update(motion ? elapsed : 0, state.pulseEnergy);
+              }
+            }
+
+            rig.rotation.y = state.yaw;
+            rig.rotation.x = state.pitch;
+            rig.position.y = motion ? Math.sin(elapsed * 1.05) * 0.05 : 0;
+            rig.scale.setScalar(state.swapScale);
+
+            if (renderMode === 'studio3d') {
+              renderer.setRenderTarget(null);
+              renderer.render(scene, camera);
+            } else {
+              renderer.setRenderTarget(renderTarget);
+              renderer.clear();
+              renderer.render(scene, camera);
+              renderer.readRenderTargetPixels(renderTarget, 0, 0, sampleW, sampleH, pixelBuf);
+              renderer.setRenderTarget(null);
+
+              if (renderMode === 'braille') {
+                drawBrailleStipple(state.pulseEnergy);
+              } else {
+                drawGlyphMatrix(state.pulseEnergy);
+              }
+            }
+          }
+
+          function setRenderMode(mode) {
+            renderMode = mode;
+            if (mode === 'studio3d') {
+              webglLayer.classList.remove('opacity-0');
+              webglLayer.classList.add('opacity-100');
+              glyphCanvas.classList.add('opacity-0');
+            } else {
+              webglLayer.classList.add('opacity-0');
+              webglLayer.classList.remove('opacity-100');
+              glyphCanvas.classList.remove('opacity-0');
+            }
+            rebuildTargets();
+            renderFrame(clock.getElapsedTime(), true);
+          }
+
+          function setObject(key, withFeedback) {
+            if (!sculptures[key]) return;
+            activeKey = key;
+            Object.keys(sculptures).forEach((k) => {
+              sculptures[k].visible = (k === key);
+            });
+            if (withFeedback && !prefersReducedMotion) {
+              state.swapScale = 0.80;
+              state.pulseEnergy = Math.max(state.pulseEnergy, 0.55);
+            }
+            if (prefersReducedMotion) {
+              renderFrame(0, true);
+            }
+          }
+
+          // Pointer & Touch 360-Degree Drag Orbit
+          viewport.addEventListener('mousedown', (e) => {
+            state.isDragging = true;
+            state.dragX = e.clientX;
+            state.dragY = e.clientY;
+          });
+
+          window.addEventListener('mouseup', () => {
+            state.isDragging = false;
+          });
+
+          window.addEventListener('mousemove', (e) => {
+            if (!state.isDragging) return;
+            const dx = e.clientX - state.dragX;
+            const dy = e.clientY - state.dragY;
+            state.dragX = e.clientX;
+            state.dragY = e.clientY;
+            state.targetYaw += dx * 0.0095;
+            state.targetPitch = Math.max(-1.05, Math.min(1.05, state.targetPitch + dy * 0.008));
+            if (prefersReducedMotion) renderFrame(0, true);
+          });
+
+          viewport.addEventListener('touchstart', (e) => {
+            if (!e.touches.length) return;
+            state.isDragging = true;
+            state.dragX = e.touches[0].clientX;
+            state.dragY = e.touches[0].clientY;
+          }, { passive: true });
+
+          viewport.addEventListener('touchmove', (e) => {
+            if (!state.isDragging || !e.touches.length) return;
+            const dx = e.touches[0].clientX - state.dragX;
+            const dy = e.touches[0].clientY - state.dragY;
+            state.dragX = e.touches[0].clientX;
+            state.dragY = e.touches[0].clientY;
+            state.targetYaw += dx * 0.012;
+            state.targetPitch = Math.max(-1.05, Math.min(1.05, state.targetPitch + dy * 0.0095));
+            if (prefersReducedMotion) renderFrame(0, true);
+          }, { passive: true });
+
+          window.addEventListener('touchend', () => {
+            state.isDragging = false;
+          });
+
+          // Resize Handling
+          if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => {
+              rebuildTargets();
+              if (prefersReducedMotion) renderFrame(0, true);
+            });
+            ro.observe(viewport);
+          }
+          window.addEventListener('resize', () => {
+            rebuildTargets();
+            if (prefersReducedMotion) renderFrame(0, true);
+          });
+
+          rebuildTargets();
+
+          let rafId = null;
+          function animate() {
+            rafId = requestAnimationFrame(animate);
+            renderFrame(clock.getElapsedTime(), false);
+          }
+
+          return {
+            start: () => {
+              if (prefersReducedMotion) {
+                renderFrame(0, true);
+              }
+              animate();
+            },
+            renderOnce: () => {
+              renderFrame(clock.getElapsedTime(), true);
+            },
+            setObject,
+            setRenderMode,
+            destroy: () => {
+              if (rafId) cancelAnimationFrame(rafId);
+              if (renderTarget) renderTarget.dispose();
+              renderer.dispose();
+            }
+          };
+        } catch (err) {
+          console.warn('Living 3D stage unavailable:', err);
+          return null;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+       * 9. BOOT ON WINDOW LOAD
+       * ---------------------------------------------------------------------*/
+      window.onload = function () {
+        engine = initLivingStage();
+        selectItem('adam-zeraiki', false);
+        if (engine) {
+          engine.start();
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
