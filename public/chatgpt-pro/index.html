@@ -3,72 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0e10">
-  <title>Adam Zeraiki · Builder & researcher</title>
-  <meta name="description" content="Adam Zeraiki. AI systems, research and communities. Selected work and an index of projects, papers and ideas.">
-  <meta property="og:title" content="Adam Zeraiki · Builder & researcher">
-  <meta property="og:description" content="AI systems, research and communities. Explore the work of Adam Zeraiki.">
+  <meta name="theme-color" content="#f3f0e8">
+  <title>Adam Zeraiki · Systems, research & people</title>
+  <meta name="description" content="AI systems. Research. Rooms full of builders. Explore the work of Adam Zeraiki through a playable chessboard.">
+  <meta property="og:title" content="Adam Zeraiki · Systems, research & people">
+  <meta property="og:description" content="AI systems. Research. Rooms full of builders. A portfolio you can play.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e10'/%3E%3Cpath d='M10 45l11-26 11 26M15 34h12M36 20h17L36 44h17' stroke='%23e9eeee' stroke-width='3.5' fill='none'/%3E%3C/svg%3E">
-  <link rel="preload" href="./assets/font-2ee17598a98d.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='2' fill='%23f3f0e8'/%3E%3Cpath d='M19 50h31v6H15v-6l8-6 4-17-10 4-6-8 16-12 3-7 6 7 8 5 5 16-1 12z' fill='%23ef492d'/%3E%3Ccircle cx='30' cy='20' r='2' fill='%23171a17'/%3E%3C/svg%3E">
+  <link rel="preload" href="./assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/portfolio.css">
+  <link rel="stylesheet" href="./assets/move-board.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <a class="skip-link" href="#work">Skip to selected work</a>
-  <header class="site-header">
-    <a class="monogram" href="#home" aria-label="Adam Zeraiki, home">a<span>z</span><i aria-hidden="true">.</i></a>
-    <nav class="header-nav" aria-label="Main navigation">
-      <a href="#work">Work</a>
-      <a href="#about">About</a>
-      <button class="index-button" data-open-archive aria-label="Open the full index"><span>Index</span><span class="index-count">34</span><kbd class="archive-key">Ctrl K</kbd></button>
-    </nav>
-  </header>
-  <main>
-    <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> AI / RESEARCH / COMMUNITY</p>
-        <h1 id="hero-title"><span>Adam</span><span>Zeraiki<span class="name-period">.</span></span></h1>
-        <p class="intro">I build AI systems, study how models teach and cells respond, and bring builders together.</p>
-        <a class="hero-link" href="#work"><span>Explore the work</span><span class="circle-arrow" aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
-      </div>
-      <div class="sculpture-stage">
-        <div class="sculpture-halo" aria-hidden="true"></div>
-        <canvas id="sculpture-canvas" tabindex="0" role="img" aria-label="An original rotating silver ribbon sculpture. Drag or use the arrow keys to turn it." aria-describedby="sculpture-instructions"></canvas>
-        <span class="sculpture-caption" id="sculpture-instructions"><span class="crosshair" aria-hidden="true">+</span><span class="hint-pointer">Drag to explore</span><span class="hint-touch">Tap to turn</span></span>
-        <div class="sculpture-controls">
-          <button id="reset-sculpture" aria-label="Reset sculpture orientation" title="Reset orientation"><svg class="reset-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/></svg></button>
-          <button id="motion-toggle" aria-pressed="false" aria-label="Pause sculpture motion"><span class="pause-icon" aria-hidden="true"></span><span id="motion-label" class="sr-only">Pause motion</span></button>
+  <div class="page-shell" id="home">
+    <header class="site-header">
+      <a class="small-signature" href="#home" aria-label="Adam Zeraiki, home"><span class="signature-mark" aria-hidden="true"></span>Adam Zeraiki</a>
+      <span class="header-location">Paris, France</span>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="#work">Work</a><a href="#about">About</a>
+        <button data-open-archive class="index-button">All work <span class="index-count">34</span></button>
+      </nav>
+    </header>
+    <main>
+      <section class="poster" aria-labelledby="hero-title">
+        <h1 class="poster-name" id="hero-title"><span>ADAM</span><span>ZERAIKI</span></h1>
+        <div class="poster-subline"><p>AI systems. Research. Rooms full of builders.</p><a href="mailto:adamzeraiki@gmail.com">Get in touch <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+        <div class="playground" id="work">
+          <figure class="board-figure" aria-labelledby="board-caption">
+            <figcaption id="board-caption"><span>Move the knight. Follow the work.</span><span class="board-coordinate" id="board-coordinate" aria-hidden="true">b1</span></figcaption>
+            <div id="move-board" aria-label="Explore Adam’s work with a knight on a chessboard"></div>
+            <div class="board-bottom">
+              <p class="board-help" id="board-help">Choose a marked square.</p>
+              <div class="board-controls" aria-label="Board controls">
+                <button id="board-undo" type="button" disabled aria-label="Undo the last knight move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5-5 5 5 5M4 10h9a6 6 0 0 1 0 12"/></svg>Undo</button>
+                <button id="board-reset" type="button" aria-label="Reset the knight to b1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/></svg>Reset</button>
+              </div>
+            </div>
+            <p id="board-status" class="sr-only">Knight on b1. Use arrow keys to explore the board, then Enter or Space to move to a marked square.</p>
+          </figure>
+          <aside class="work-panel" aria-labelledby="project-title">
+            <div class="project-overline"><span>Selected work</span><span class="project-notation"><span id="project-square">c3</span><span class="notation-line" aria-hidden="true"></span><span id="project-category">AI systems</span></span></div>
+            <div class="project-preview" id="project-preview">
+              <h2 id="project-title">Alfred</h2>
+              <p id="project-summary">A multilingual assistant with policy and approval gates.</p>
+              <a class="project-open" id="project-open" href="./minimal/?entry=alfred" data-open-entry="alfred"><span>Explore the project</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+            </div>
+            <nav class="project-index" aria-label="Selected projects">
+              <a href="./minimal/?entry=alfred" data-open-entry="alfred" data-project="alfred" class="is-current"><span class="project-code" aria-hidden="true">AI</span><span>Alfred</span><span class="project-cell">c3</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+              <a href="./minimal/?entry=ariadne" data-open-entry="ariadne" data-project="ariadne"><span class="project-code" aria-hidden="true">BIO</span><span>ARIADNE Bio</span><span class="project-cell">d5</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+              <a href="./minimal/?entry=paris-builds" data-open-entry="paris-builds" data-project="paris-builds"><span class="project-code" aria-hidden="true">IRL</span><span>Paris Builds</span><span class="project-cell">f6</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+              <a href="./minimal/?entry=teaching-style-spectra" data-open-entry="teaching-style-spectra" data-project="teaching-style-spectra"><span class="project-code" aria-hidden="true">LLM</span><span>How models teach</span><span class="project-cell">e4</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+            </nav>
+            <button class="full-index-link" data-open-archive>Open the full collection <span>34 entries</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
+          </aside>
         </div>
-      </div>
-      <div class="hero-foot"><span>Based in Paris</span><span class="hero-discipline">Systems. Questions. People.</span><a href="#work" aria-label="Scroll to selected work"><span>Scroll to explore</span><span aria-hidden="true">↓</span></a></div>
-    </section>
-    <section class="selected-section" id="work" aria-labelledby="work-title">
-      <div class="section-heading"><h2 id="work-title">Selected work<span class="sup-count">04</span></h2><button class="text-button" data-open-archive>Full index <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button></div>
-      <div class="work-list">
-        <a class="work-row" href="./minimal/?entry=alfred" data-open-entry="alfred"><span class="work-number">01</span><span class="work-name">Alfred</span><span class="work-description">A multilingual assistant with policy and approval gates.<span>Systems</span></span><span class="work-arrow" aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
-        <a class="work-row" href="./minimal/?entry=ariadne" data-open-entry="ariadne"><span class="work-number">02</span><span class="work-name">ARIADNE Bio</span><span class="work-description">A biomedical knowledge graph for tracing research evidence.<span>Research software</span></span><span class="work-arrow" aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
-        <a class="work-row" href="./minimal/?entry=teaching-style-spectra" data-open-entry="teaching-style-spectra"><span class="work-number">03</span><span class="work-name">Teaching-style<br class="desktop-break"> spectra</span><span class="work-description">A study of how language models teach.<span>Preprint</span></span><span class="work-arrow" aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
-        <a class="work-row" href="./minimal/?entry=paris-builds" data-open-entry="paris-builds"><span class="work-number">04</span><span class="work-name">Paris Builds</span><span class="work-description">Unaite’s AI and robotics hackathon in Paris.<span>Community</span></span><span class="work-arrow" aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
-      </div>
-    </section>
-    <section class="about-section" id="about" aria-labelledby="about-title">
-      <div class="about-label"><p class="eyebrow">A LITTLE CONTEXT</p><h2 id="about-title">In brief.</h2></div>
-      <div class="about-copy"><p>I’m an AIDAMS double-degree student at CentraleSupélec and ESSEC in Paris. I’ve built AI tools at L’Oréal Beauty Tech and worked on computer vision at EDF R&D.</p><p>I lead UTOPIA and sit on Unaite’s board. Away from work: chess, Formula 1, and learning Mandarin.</p><a class="email-link" href="mailto:adamzeraiki@gmail.com">Let’s talk <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
-    </section>
-  </main>
-  <footer class="site-footer" id="contact"><a href="#home" class="footer-name">Adam Zeraiki</a><nav aria-label="Social links"><a href="mailto:adamzeraiki@gmail.com">Email <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="https://github.com/Azzbee" target="_blank" rel="noopener noreferrer">GitHub <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="https://linkedin.com/in/adam-zeraiki" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></nav><a class="minimal-link" href="./minimal/">Minimal view <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></footer>
+      </section>
+      <section class="about-section" id="about" aria-labelledby="about-title">
+        <div class="about-heading"><h2 id="about-title">Beyond<br>the board.</h2><svg class="about-route" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 90V20H55M43 8l12 12-12 12"/></svg></div>
+        <div class="about-copy"><p class="about-lead">I build AI systems, study how models teach and how cells respond, and bring builders together.</p><p>I’m an AIDAMS double-degree student at CentraleSupélec and ESSEC in Paris. I’ve built AI tools at L’Oréal Beauty Tech and worked on computer vision at EDF R&amp;D.</p><p>I lead UTOPIA and sit on Unaite’s board. Away from work: chess, Formula 1, and learning Mandarin.</p><a class="email-link" href="mailto:adamzeraiki@gmail.com">Let’s talk <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+      </section>
+    </main>
+    <footer class="site-footer" id="contact"><a href="#home" class="footer-name">Adam Zeraiki</a><nav aria-label="Social links"><a href="mailto:adamzeraiki@gmail.com">Email <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="https://github.com/Azzbee" target="_blank" rel="noopener noreferrer">GitHub <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="https://linkedin.com/in/adam-zeraiki" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></nav><a class="minimal-link" href="./minimal/">Minimal view <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></footer>
+  </div>
   <dialog id="collection-dialog" aria-labelledby="collection-title">
     <div class="collection-bar"><label class="sr-only" for="collection-query" id="collection-title">Search Adam’s collection</label><span class="collection-lens" aria-hidden="true"></span><input id="collection-query" type="search" placeholder="Search projects, papers, people…" autocomplete="off" spellcheck="false"><button data-collection-close aria-label="Close collection">Esc</button></div>
     <nav class="collection-filters" aria-label="Collection categories"><button data-category="All" aria-pressed="true">Everything</button><button data-category="Built" aria-pressed="false">Built</button><button data-category="Research" aria-pressed="false">Research</button><button data-category="Community" aria-pressed="false">People</button><button data-category="Elsewhere" aria-pressed="false">Elsewhere</button><button data-category="Contact" aria-pressed="false">Contact</button></nav>
     <div id="collection-results" role="region" aria-label="Search results"></div>
-    <div id="collection-detail" hidden><button class="collection-back">← Back to index</button><p class="collection-meta"></p><h2 tabindex="-1"></h2><div class="collection-body"></div><a class="collection-destination" hidden></a></div>
-    <footer class="collection-footer"><span id="collection-count" role="status" aria-live="polite"></span><span>↑ ↓ to explore · Enter to open</span></footer>
+    <div id="collection-detail" hidden><button class="collection-back">Back to index</button><p class="collection-meta"></p><h2 tabindex="-1"></h2><div class="collection-body"></div><a class="collection-destination" hidden></a></div>
+    <footer class="collection-footer"><span id="collection-count" role="status" aria-live="polite"></span><span>Arrow keys to explore · Enter to open</span></footer>
   </dialog>
-  <noscript><p class="noscript-note">Explore the <a href="./minimal/">complete collection</a>. Interactive sculpture and search need JavaScript.</p></noscript>
+  <noscript><p class="noscript-note">The board needs JavaScript. You can still explore the <a href="./minimal/">complete collection</a>.</p></noscript>
   <script src="./assets/archive.js"></script>
   <script src="./assets/atlas-search.js" defer></script>
-  <script src="./assets/sculpture.js" defer></script>
+  <script src="./assets/move-board.js" defer></script>
   <script src="./assets/portfolio.js" defer></script>
 </body>
 </html>

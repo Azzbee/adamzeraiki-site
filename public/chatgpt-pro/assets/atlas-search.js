@@ -14,6 +14,7 @@
   const groupOrder = ['Now', 'Built', 'Research', 'Roles', 'Events', 'Elsewhere', 'About', 'Contact'];
   let category = 'All', opener = null, resultId = null, selected = 0, visible = [];
   let previousOverflow = '';
+  let backdropPointerDown = false;
 
   function matchesCategory(entry) {
     if (category === 'All') return true;
@@ -126,6 +127,7 @@
   }
   function open() {
     if (dialog.open) return;
+    backdropPointerDown = false;
     const other = document.querySelector('dialog[open]');
     if (other) other.close();
     opener = document.activeElement;
@@ -150,14 +152,25 @@
   detail.querySelector('.collection-back').addEventListener('click', () => { render(); showList(true); });
   dialog.querySelector('[data-collection-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    backdropPointerDown = false;
     document.body.style.overflow = previousOverflow;
     window.atlasScene?.setMotion(document.documentElement.classList.contains('motion-on'));
     opener?.focus({ preventScroll: true });
   });
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return;
+  function outsideDialog(event) {
     const box = dialog.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  }
+  // A gesture must begin on the backdrop. Opening clicks and drags from inside
+  // the dialog must not be mistaken for a request to dismiss it.
+  dialog.addEventListener('pointerdown', event => {
+    backdropPointerDown = event.target === dialog && outsideDialog(event);
+  });
+  dialog.addEventListener('pointercancel', () => { backdropPointerDown = false; });
+  dialog.addEventListener('click', event => {
+    const shouldClose = backdropPointerDown && event.target === dialog && outsideDialog(event);
+    backdropPointerDown = false;
+    if (shouldClose) dialog.close();
   });
   dialog.addEventListener('keydown', event => {
     if (detail.hidden && ['ArrowDown', 'ArrowUp'].includes(event.key) && (event.target === query || event.target.matches('[data-entry]'))) {

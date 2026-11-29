@@ -2,6 +2,8 @@
 
 29 November 2026.
 
+Historical status: this document records the rejected dark silver-sculpture variant; the current light playable-poster direction and its verification are documented in `docs/portfolio-playable-poster.md`.
+
 ## Reason for the change
 
 The user rejected the deployed Working Atlas design. This revision prioritizes a recognizable person, a strong initial composition and a short selection of work. Passing functional tests alone did not establish the visual quality of the earlier page.
