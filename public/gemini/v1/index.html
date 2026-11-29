@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adam Zeraiki | AI Systems, Research &amp; Hackathons</title>
+  <meta name="description" content="Adam Zeraiki. Builds AI systems people actually use, runs hackathons with Unaite and UTOPIA, does research on how language models teach and how cells respond." />
+
+  <!-- Editorial Typography: Instrument Serif, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS: WARM PARISIAN PAPER MONOGRAPH (DEFAULT) + BLUEPRINT MODE
+       ========================================================================= */
+    :root {
+      --bg-page: #F4F1EA;
+      --bg-elevated: #ECE8DF;
+      --bg-card: #FAF8F3;
+      --bg-stage: #111216;
+      --ink-primary: #121215;
+      --ink-secondary: #4D4B46;
+      --ink-muted: #76726A;
+      --hairline: rgba(18, 18, 21, 0.13);
+      --hairline-strong: rgba(18, 18, 21, 0.28);
+      --accent: #C84B1F;
+      --accent-soft: rgba(200, 75, 31, 0.10);
+      --bio-accent: #0E7490;
+      --bio-soft: rgba(14, 116, 144, 0.10);
+      --tag-bg: rgba(18, 18, 21, 0.05);
+      --row-hover: rgba(18, 18, 21, 0.032);
+    }
+
+    html[data-theme="blueprint"] {
+      --bg-page: #0B0C0F;
+      --bg-elevated: #12141A;
+      --bg-card: #14161D;
+      --bg-stage: #08090C;
+      --ink-primary: #F2EFE8;
+      --ink-secondary: #B4B0A7;
+      --ink-muted: #848078;
+      --hairline: rgba(242, 239, 232, 0.12);
+      --hairline-strong: rgba(242, 239, 232, 0.28);
+      --accent: #EB6A38;
+      --accent-soft: rgba(235, 106, 56, 0.14);
+      --bio-accent: #38BDF8;
+      --bio-soft: rgba(56, 189, 248, 0.14);
+      --tag-bg: rgba(242, 239, 232, 0.06);
+      --row-hover: rgba(242, 239, 232, 0.04);
+    }
+
+    html {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Architectural Blueprint Subtle Grid Overlay in Dark Lab Mode */
+    html[data-theme="blueprint"] body {
+      background-image:
+        linear-gradient(to right, rgba(242, 239, 232, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 239, 232, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Semantic Utility Helpers mapped to CSS Variables */
+    .bg-page { background-color: var(--bg-page); }
+    .bg-elevated { background-color: var(--bg-elevated); }
+    .bg-card { background-color: var(--bg-card); }
+    .text-primary { color: var(--ink-primary); }
+    .text-secondary { color: var(--ink-secondary); }
+    .text-muted { color: var(--ink-muted); }
+    .text-accent { color: var(--accent); }
+    .text-bio { color: var(--bio-accent); }
+    .border-hairline { border-color: var(--hairline); }
+    .border-hairline-strong { border-color: var(--hairline-strong); }
+    .bg-tag { background-color: var(--tag-bg); }
+    .bg-accent-soft { background-color: var(--accent-soft); }
+    .bg-bio-soft { background-color: var(--bio-soft); }
+
+    /* Editorial Display Scale */
+    .display-title {
+      font-size: clamp(3.1rem, 7.2vw, 6.6rem);
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+    }
+
+    .section-heading {
+      font-size: clamp(2rem, 3.6vw, 3.25rem);
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+    }
+
+    /* Interactive Editorial Dossier Rows */
+    .index-row {
+      border-top: 1px solid var(--hairline);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .index-row:last-child {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .index-row:hover,
+    .index-row.is-active {
+      background-color: var(--row-hover);
+    }
+
+    .index-row.is-active {
+      border-top-color: var(--accent);
+    }
+
+    /* Optical 3D Specimen Viewport Frame */
+    .specimen-viewport {
+      position: relative;
+      background:
+        radial-gradient(circle at 26% 24%, rgba(235, 106, 56, 0.11), transparent 46%),
+        radial-gradient(circle at 76% 78%, rgba(56, 189, 248, 0.11), transparent 50%),
+        var(--bg-stage);
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .specimen-viewport:active {
+      cursor: grabbing;
+    }
+
+    .specimen-viewport canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Live Optical Clipping-Plane Scan Hairline */
+    .slice-beam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(235, 106, 56, 0.9) 18%,
+        rgba(56, 189, 248, 0.95) 50%,
+        rgba(235, 106, 56, 0.9) 82%,
+        transparent 100%
+      );
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.25s ease;
+    }
+
+    .slice-beam-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(17, 18, 22, 0.88);
+      border: 1px solid rgba(242, 239, 232, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Custom Minimal Range Slider for Mobile & Desktop Slice Scrubbing */
+    .slice-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(242, 239, 232, 0.16);
+      outline: none;
+    }
+
+    .slice-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #F4F1EA;
+      border: 2px solid #EB6A38;
+      cursor: ew-resize;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .slice-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #F4F1EA;
+      border: 2px solid #EB6A38;
+      cursor: ew-resize;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Pass Button Active State inside Dark Workbench */
+    .pass-btn {
+      color: rgba(242, 239, 232, 0.62);
+      border: 1px solid rgba(242, 239, 232, 0.12);
+      background: rgba(242, 239, 232, 0.03);
+      transition: all 0.2s ease;
+    }
+
+    .pass-btn:hover {
+      color: #F4F1EA;
+      border-color: rgba(242, 239, 232, 0.32);
+    }
+
+    .pass-btn.is-active {
+      color: #111216;
+      background: #F4F1EA;
+      border-color: #F4F1EA;
+      font-weight: 500;
+    }
+
+    /* Specimen Selector Pill Active State */
+    .spec-pill {
+      border: 1px solid var(--hairline);
+      color: var(--ink-secondary);
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .spec-pill:hover {
+      border-color: var(--hairline-strong);
+      color: var(--ink-primary);
+    }
+
+    .spec-pill.is-active {
+      background: var(--ink-primary);
+      color: var(--bg-page);
+      border-color: var(--ink-primary);
+    }
+
+    /* Smooth accordion reveal for optional project details */
+    .detail-panel {
+      display: grid;
+      grid-template-rows: 1fr;
+    }
+
+    /* Respect prefers-reduced-motion strictly */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen selection:bg-[#C84B1F]/20">
+  <!-- Skip Link for Accessibility -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#121215] focus:text-[#F4F1EA] focus:text-sm">
+    Skip to content
+  </a>
+
+  <!-- =========================================================================
+       TOP EDITORIAL NAVIGATION BAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 border-b border-hairline bg-page/90 backdrop-blur-md">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Index -->
+      <a href="#top" class="flex items-center gap-2.5 min-w-0 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-[#C84B1F] shrink-0"></span>
+        <span class="font-mono text-xs uppercase tracking-[0.16em] text-primary font-medium truncate">Adam Zeraiki</span>
+      </a>
+
+      <!-- Desktop Chapter Navigation -->
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-6 lg:gap-7 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+        <a href="#now" class="hover:text-primary transition-colors py-1">01 Now</a>
+        <a href="#built" class="hover:text-primary transition-colors py-1">02 Built</a>
+        <a href="#research" class="hover:text-primary transition-colors py-1">03 Research</a>
+        <a href="#community" class="hover:text-primary transition-colors py-1">04 Unaite &amp; UTOPIA</a>
+        <a href="#elsewhere" class="hover:text-primary transition-colors py-1">05 Elsewhere</a>
+        <a href="#contact" class="hover:text-primary transition-colors py-1">06 Contact</a>
+      </nav>
+
+      <!-- Theme Switcher (Paper Monograph / Dark Blueprint Lab) + Mobile Menu -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-theme-toggle"
+          type="button"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-hairline text-[11px] font-mono uppercase tracking-[0.12em] text-secondary hover:text-primary hover:border-hairline-strong transition-colors min-h-[40px]"
+          aria-pressed="false"
+        >
+          <span id="theme-dot" class="w-2 h-2 rounded-full border border-current"></span>
+          <span id="theme-label">Blueprint</span>
+        </button>
+
+        <button
+          id="btn-mobile-menu"
+          type="button"
+          class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-hairline text-primary"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <line x1="4" y1="8" x2="20" y2="8" />
+            <line x1="4" y1="16" x2="20" y2="16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="hidden md:hidden border-t border-hairline bg-page px-4 py-3">
+      <div class="grid grid-cols-2 gap-1.5 font-mono text-[11px] uppercase tracking-[0.13em]">
+        <a href="#workbench" class="mobile-link px-3 py-3 rounded-xl bg-elevated text-accent font-medium">3D X-Ray Lab</a>
+        <a href="#now" class="mobile-link px-3 py-3 rounded-xl hover:bg-elevated text-secondary">01 Now</a>
+        <a href="#built" class="mobile-link px-3 py-3 rounded-xl hover:bg-elevated text-secondary">02 Built</a>
+        <a href="#research" class="mobile-link px-3 py-3 rounded-xl hover:bg-elevated text-secondary">03 Research</a>
+        <a href="#community" class="mobile-link px-3 py-3 rounded-xl hover:bg-elevated text-secondary">04 Unaite &amp; UTOPIA</a>
+        <a href="#elsewhere" class="mobile-link px-3 py-3 rounded-xl hover:bg-elevated text-secondary">05 Elsewhere</a>
+        <a href="#contact" class="mobile-link col-span-2 px-3 py-3 rounded-xl border border-hairline text-center text-primary">06 Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Custom Clipboard Notification (No alert() used) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-4 sm:right-6 z-50 px-4 py-3 rounded-xl bg-[#121215] text-[#F4F1EA] border border-white/15 font-mono text-[11px] uppercase tracking-[0.12em] shadow-2xl opacity-0 translate-y-3 pointer-events-none transition-all duration-300">
+    Copied adamzeraiki@gmail.com
+  </div>
+
+  <!-- =========================================================================
+       MAIN EDITORIAL MONOGRAPH CONTAINER
+       ========================================================================= -->
+  <main id="main-content" class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
+
+    <!-- =======================================================================
+         EDITORIAL MASTHEAD & HERO STATEMENT
+         ======================================================================= -->
+    <section id="top" class="pt-10 sm:pt-14 lg:pt-16 pb-10 sm:pb-14 border-b border-hairline">
+      <!-- Top Spec Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-6 sm:pb-8 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+        <span>Monograph / Paris, France</span>
+        <span>AIDAMS Double-Degree / CentraleSupélec &amp; ESSEC</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+        <div class="lg:col-span-7 min-w-0">
+          <h1 class="font-serif display-title text-primary font-normal">
+            Adam <span class="italic text-accent">Zeraiki</span>
+          </h1>
+          <p class="mt-5 sm:mt-6 text-base sm:text-lg lg:text-[21px] leading-relaxed text-secondary max-w-2xl font-normal">
+            Builds AI systems people actually use, runs hackathons with Unaite and UTOPIA, and does research on how language models teach and how cells respond.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-4 lg:items-end min-w-0">
+          <!-- Direct High-Signal Links -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              href="mailto:adamzeraiki@gmail.com"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-[#121215] text-[#F4F1EA] text-xs font-mono uppercase tracking-[0.12em] hover:bg-[#C84B1F] transition-colors min-h-[44px]"
+            >
+              <span>adamzeraiki@gmail.com</span>
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+              </svg>
+            </a>
+            <a
+              href="https://github.com/Azzbee"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center px-3.5 py-3 rounded-xl border border-hairline text-xs font-mono uppercase tracking-[0.12em] text-primary hover:border-hairline-strong transition-colors min-h-[44px]"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://linkedin.com/in/adam-zeraiki"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center px-3.5 py-3 rounded-xl border border-hairline text-xs font-mono uppercase tracking-[0.12em] text-primary hover:border-hairline-strong transition-colors min-h-[44px]"
+            >
+              LinkedIn
+            </a>
+          </div>
+
+          <p class="font-mono text-[11px] leading-relaxed text-muted lg:text-right max-w-md">
+            Signature interaction below: glide or scrub across the 3D Optical Workbench to slice six objects from Adam's work and life between studio surface and live X-Ray internals.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TWO-COLUMN CORE ARCHITECTURE:
+         - Desktop (lg+): Left 7 cols Editorial Monograph | Right 5 cols Sticky 3D X-Ray Workbench
+         - Mobile (390px): 3D X-Ray Workbench first, followed cleanly by the Monograph
+         ======================================================================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-12 pt-8 sm:pt-10 pb-20 items-start">
+
+      <!-- =====================================================================
+           RIGHT COLUMN ON DESKTOP / FIRST ON MOBILE:
+           THE SIGNATURE INTERACTION: LIVE 3D X-RAY CLIPPING-PLANE WORKBENCH
+           ===================================================================== -->
+      <aside id="workbench" aria-label="Interactive 3D X-Ray Specimen Workbench" class="order-1 lg:order-2 lg:col-span-5 lg:sticky lg:top-24 min-w-0">
+        <div class="rounded-3xl border border-hairline bg-card overflow-hidden shadow-[0_24px_60px_-34px_rgba(0,0,0,0.28)]">
+
+          <!-- Workbench Top Bar: Specimen Index & 4 Live Shader Passes -->
+          <div class="px-4 sm:px-5 py-3.5 bg-[#111216] text-[#F4F1EA] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-[#EB6A38] shrink-0"></span>
+              <span id="wb-code" class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#F4F1EA]/75 truncate">SPECIMEN 01 / 06</span>
+            </div>
+
+            <!-- 4 Live Render Passes (Inspired by technical WebGL inspectors) -->
+            <div class="flex items-center gap-1" role="group" aria-label="Render pass mode">
+              <button type="button" data-pass="slice" class="pass-btn is-active px-2.5 py-1.5 rounded-lg font-mono text-[10px] uppercase tracking-[0.1em] min-h-[34px]">Slice</button>
+              <button type="button" data-pass="surface" class="pass-btn px-2.5 py-1.5 rounded-lg font-mono text-[10px] uppercase tracking-[0.1em] min-h-[34px]">Surface</button>
+              <button type="button" data-pass="xray" class="pass-btn px-2.5 py-1.5 rounded-lg font-mono text-[10px] uppercase tracking-[0.1em] min-h-[34px]">X-Ray</button>
+              <button type="button" data-pass="mesh" class="pass-btn px-2.5 py-1.5 rounded-lg font-mono text-[10px] uppercase tracking-[0.1em] min-h-[34px]">Mesh</button>
+            </div>
+          </div>
+
+          <!-- Real-Time Three.js Optical Viewport with Live Clipping-Plane Split -->
+          <div id="specimen-viewport" class="specimen-viewport w-full h-[330px] sm:h-[400px] lg:h-[440px]">
+            <!-- Live Clipping Plane Visual Hairline -->
+            <div id="slice-beam" class="slice-beam" style="left: 54%;">
+              <div class="slice-beam-knob" aria-hidden="true">
+                <svg class="w-3 h-3 text-[#F4F1EA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3M16 9l3 3-3 3" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Viewport Corner Telemetry Labels -->
+            <div class="absolute top-3 left-3.5 z-10 pointer-events-none flex items-center gap-2">
+              <span id="badge-left" class="px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-sm border border-white/10 font-mono text-[9px] uppercase tracking-[0.14em] text-[#F4F1EA]/85">Surface</span>
+            </div>
+            <div class="absolute top-3 right-3.5 z-10 pointer-events-none flex items-center gap-2">
+              <span id="badge-right" class="px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-sm border border-[#38BDF8]/30 font-mono text-[9px] uppercase tracking-[0.14em] text-[#38BDF8]">X-Ray Internals</span>
+            </div>
+            <div class="absolute bottom-3 left-3.5 right-3.5 z-10 pointer-events-none flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-[#F4F1EA]/55">
+              <span>Drag object to orbit 360 deg</span>
+              <span id="slice-readout">Plane: 54%</span>
+            </div>
+          </div>
+
+          <!-- Tactile X-Ray Plane Scrub Bar (Works effortlessly on 390px touch & desktop) -->
+          <div class="px-4 sm:px-5 py-3 bg-[#15171D] border-t border-white/10 flex items-center gap-3">
+            <label for="slice-slider" class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4F1EA]/70 shrink-0">X-Ray Plane</label>
+            <input
+              id="slice-slider"
+              type="range"
+              min="4"
+              max="96"
+              value="54"
+              class="slice-range flex-1"
+              aria-label="Scrub live 3D X-Ray cutaway plane"
+            />
+            <button
+              id="btn-reset-view"
+              type="button"
+              class="px-2.5 py-1 rounded-lg border border-white/15 font-mono text-[10px] uppercase tracking-[0.1em] text-[#F4F1EA]/75 hover:text-[#F4F1EA] hover:border-white/35 transition-colors shrink-0 min-h-[32px]"
+            >
+              Reset
+            </button>
+          </div>
+
+          <!-- Specimen Metadata & 6-Object Switcher -->
+          <div class="p-4 sm:p-5 space-y-4">
+            <div>
+              <div class="flex items-baseline justify-between gap-2">
+                <h2 id="wb-title" class="font-serif text-2xl sm:text-[26px] text-primary leading-tight">Multi-Agent Core</h2>
+                <span id="wb-tag" class="font-mono text-[10px] uppercase tracking-[0.14em] text-accent shrink-0">Systems &amp; Models</span>
+              </div>
+              <p id="wb-caption" class="mt-1.5 text-xs sm:text-sm text-secondary leading-relaxed">
+                Nested orchestration gimbals and internal parameter lattice linked to Alfred, L'Oréal Beauty Tech, Lattice, and the weight-editing agent pilot.
+              </p>
+            </div>
+
+            <!-- 6 Specimen Selector Pills -->
+            <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Choose 3D specimen">
+              <button type="button" data-specimen="gyro" class="spec-pill is-active px-2.5 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.08em] text-center min-h-[38px]">01 Core</button>
+              <button type="button" data-specimen="cell" class="spec-pill px-2.5 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.08em] text-center min-h-[38px]">02 Cell</button>
+              <button type="button" data-specimen="lens" class="spec-pill px-2.5 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.08em] text-center min-h-[38px]">03 Lens</button>
+              <button type="button" data-specimen="armillary" class="spec-pill px-2.5 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.08em] text-center min-h-[38px]">04 Europe</button>
+              <button type="button" data-specimen="knight" class="spec-pill px-2.5 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.08em] text-center min-h-[38px]">05 Knight</button>
+              <button type="button" data-specimen="f1" class="spec-pill px-2.5 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.08em] text-center min-h-[38px]">06 F1</button>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- =====================================================================
+           LEFT COLUMN ON DESKTOP / SECOND ON MOBILE:
+           THE REFINED EDITORIAL MONOGRAPH (NOW, BUILT, RESEARCH, UNAITE, ELSEWHERE)
+           ===================================================================== -->
+      <div class="order-2 lg:order-1 lg:col-span-7 space-y-20 sm:space-y-24 min-w-0">
+
+        <!-- ===================================================================
+             CHAPTER 01: NOW
+             =================================================================== -->
+        <section id="now" data-chapter-specimen="gyro" class="scroll-mt-24">
+          <div class="flex items-baseline justify-between gap-4 mb-6">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">01 / Now</p>
+              <h2 class="font-serif section-heading text-primary mt-1">Current focus</h2>
+            </div>
+            <span class="font-mono text-[11px] text-muted hidden sm:inline">3 active tracks</span>
+          </div>
+
+          <div class="divide-y divide-transparent">
+            <article class="index-row py-5 px-3 sm:px-4 rounded-2xl cursor-pointer" data-bind-specimen="armillary">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <h3 class="font-serif text-2xl text-primary">HackEurope 2027 (Paris hub)</h3>
+                <span class="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-accent-soft text-accent">Community</span>
+              </div>
+              <p class="text-sm text-secondary leading-relaxed">
+                Preparing the Paris hub of HackEurope 2027.
+              </p>
+            </article>
+
+            <article class="index-row py-5 px-3 sm:px-4 rounded-2xl cursor-pointer" data-bind-specimen="gyro">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <h3 class="font-serif text-2xl text-primary">Weight-editing agents pilot</h3>
+                <span class="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-tag text-secondary">Interpretability</span>
+              </div>
+              <p class="text-sm text-secondary leading-relaxed">
+                Running a pilot on whether weight-editing agents understand what they edit inside another model's parameters.
+              </p>
+            </article>
+
+            <article class="index-row py-5 px-3 sm:px-4 rounded-2xl cursor-pointer" data-bind-specimen="cell">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <h3 class="font-serif text-2xl text-primary">Arc Virtual Cell Challenge 2026</h3>
+                <span class="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-bio-soft text-bio">Virtual Cells</span>
+              </div>
+              <p class="text-sm text-secondary leading-relaxed">
+                Building SkinPerturb as an entry for the Arc Virtual Cell Challenge 2026.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             CHAPTER 02: BUILT (SYSTEMS & PRODUCTS)
+             =================================================================== -->
+        <section id="built" data-chapter-specimen="gyro" class="scroll-mt-24">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">02 / Built</p>
+              <h2 class="font-serif section-heading text-primary mt-1">Systems people actually use</h2>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter built systems">
+              <button type="button" data-filter="all" class="filter-btn px-3 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.12em] bg-[#121215] text-[#F4F1EA] min-h-[38px]">All (8)</button>
+              <button type="button" data-filter="agents" class="filter-btn px-3 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.12em] border border-hairline text-secondary hover:text-primary min-h-[38px]">Agents</button>
+              <button type="button" data-filter="vision" class="filter-btn px-3 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.12em] border border-hairline text-secondary hover:text-primary min-h-[38px]">Vision</button>
+              <button type="button" data-filter="products" class="filter-btn px-3 py-2 rounded-xl font-mono text-[10px] uppercase tracking-[0.12em] border border-hairline text-secondary hover:text-primary min-h-[38px]">Apps &amp; Studio</button>
+            </div>
+          </div>
+
+          <div id="built-index">
+
+            <!-- 1. L'Oréal Beauty Tech -->
+            <article class="project-row index-row py-6 px-3 sm:px-4 rounded-2xl cursor-pointer" data-category="agents" data-bind-specimen="gyro">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">L'Oréal Beauty Tech</h3>
+                <span class="font-mono text-[11px] text-muted">Summer 2026 / AI Engineering Intern</span>
+              </div>
+              <p class="mt-2 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                Built multi-agent orchestration systems in the IT supply chain team, plus an inbox triage assistant, a manager companion kit, and an AI literacy course.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Multi-agent orchestration</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">IT supply chain team</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Inbox triage</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">AI literacy course</span>
+                </div>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.14em] text-accent hover:underline py-1" data-inspect="gyro">Inspect 3D</button>
+              </div>
+            </article>
+
+            <!-- 2. Alfred -->
+            <article class="project-row index-row py-6 px-3 sm:px-4 rounded-2xl cursor-pointer" data-category="agents" data-bind-specimen="gyro">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">Alfred</h3>
+                <span class="font-mono text-[11px] text-accent">347+ automated tests</span>
+              </div>
+              <p class="mt-2 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                Production multilingual assistant supporting French, English, Arabic, and Mandarin on WhatsApp and WeCom, built on a plan-execute-render loop with policy and approval gates.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">WhatsApp &amp; WeCom</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">FR / EN / AR / ZH</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Policy &amp; approval gates</span>
+                </div>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.14em] text-accent hover:underline py-1" data-inspect="gyro">Inspect 3D</button>
+              </div>
+            </article>
+
+            <!-- 3. Surgical-tool recognition -->
+            <article class="project-row index-row py-6 px-3 sm:px-4 rounded-2xl cursor-pointer" data-category="vision" data-bind-specimen="lens">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">Surgical-Tool Recognition</h3>
+                <span class="font-mono text-[11px] text-bio">Hospital deployment / Lviv, Ukraine</span>
+              </div>
+              <p class="mt-2 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                YOLOv8 computer vision system for recognizing surgical tools, deployed at a hospital in Lviv, Ukraine.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-bio-soft font-mono text-[10px] text-bio">YOLOv8</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Computer vision</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Lviv hospital</span>
+                </div>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.14em] text-accent hover:underline py-1" data-inspect="lens">Inspect 3D</button>
+              </div>
+            </article>
+
+            <!-- 4. Lattice -->
+            <article class="project-row index-row py-6 px-3 sm:px-4 rounded-2xl cursor-pointer" data-category="agents" data-bind-specimen="gyro">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">Lattice</h3>
+                <a
+                  href="https://github.com/Azzbee/Builddddd"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 font-mono text-[11px] text-primary hover:text-accent transition-colors break-all"
+                >
+                  <span>github.com/Azzbee/Builddddd</span>
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+                  </svg>
+                </a>
+              </div>
+              <p class="mt-2 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                Scientific literature knowledge graph combining GROBID and Docling parsing, Claude extraction, Neo4j, pgvector, and agentic GraphRAG.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">GROBID &amp; Docling</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Claude extraction</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Neo4j &amp; pgvector</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Agentic GraphRAG</span>
+                </div>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.14em] text-accent hover:underline py-1" data-inspect="gyro">Inspect 3D</button>
+              </div>
+            </article>
+
+            <!-- 5. Noura -->
+            <article class="project-row index-row py-6 px-3 sm:px-4 rounded-2xl cursor-pointer" data-category="products" data-bind-specimen="armillary">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">Noura</h3>
+                <a
+                  href="https://github.com/Azzbee/noura-safe-city-walks"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 font-mono text-[11px] text-primary hover:text-accent transition-colors break-all"
+                >
+                  <span>github.com/Azzbee/noura-safe-city-walks</span>
+                  <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+                  </svg>
+                </a>
+              </div>
+              <p class="mt-2 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                Maps app giving women the safest walking route in Paris.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Safe walking routes / Paris</span>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.14em] text-accent hover:underline py-1" data-inspect="armillary">Inspect 3D</button>
+              </div>
+            </article>
+
+            <!-- 6. Peakly -->
+            <article class="project-row index-row py-6 px-3 sm:px-4 rounded-2xl cursor-pointer" data-category="products" data-bind-specimen="knight">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">Peakly</h3>
+                <span class="font-mono text-[11px] text-muted">iOS / App Store</span>
+              </div>
+              <p class="mt-2 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                iOS productivity app published on the App Store.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">iOS productivity</span>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.14em] text-accent hover:underline py-1" data-inspect="knight">Inspect 3D</button>
+              </div>
+            </article>
+
+            <!-- 7. EDF R&D -->
+            <article class="project-row index-row py-6 px-3 sm:px-4 rounded-2xl cursor-pointer" data-category="vision" data-bind-specimen="lens">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">CNN Defect Detection</h3>
+                <span class="font-mono text-[11px] text-muted">EDF R&amp;D</span>
+              </div>
+              <p class="mt-2 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                Convolutional neural network defect detection built at EDF R&amp;D.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-bio-soft font-mono text-[10px] text-bio">CNN / Defect detection</span>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.14em] text-accent hover:underline py-1" data-inspect="lens">Inspect 3D</button>
+              </div>
+            </article>
+
+            <!-- 8. Zeraiki Labs -->
+            <article class="project-row index-row py-6 px-3 sm:px-4 rounded-2xl cursor-pointer" data-category="products" data-bind-specimen="gyro">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">Zeraiki Labs</h3>
+                <span class="font-mono text-[11px] text-muted">Studio</span>
+              </div>
+              <p class="mt-2 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                Adam's studio building AI agents for companies.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">AI agents for companies</span>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.14em] text-accent hover:underline py-1" data-inspect="gyro">Inspect 3D</button>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             CHAPTER 03: RESEARCH
+             =================================================================== -->
+        <section id="research" data-chapter-specimen="cell" class="scroll-mt-24">
+          <div class="mb-6">
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-bio">03 / Research</p>
+            <h2 class="font-serif section-heading text-primary mt-1">How models teach &amp; how cells respond</h2>
+          </div>
+
+          <div class="space-y-5">
+
+            <!-- Paper 1: Mapping Teaching-Style Spectra in LLMs -->
+            <article class="rounded-3xl border border-hairline bg-card p-5 sm:p-7 space-y-5 cursor-pointer hover:border-hairline-strong transition-colors" data-bind-specimen="gyro">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-accent-soft font-mono text-[10px] uppercase tracking-[0.14em] text-accent">Preprint / April 2026</span>
+                <span class="font-mono text-[11px] text-muted">Supported by Inria</span>
+              </div>
+
+              <div>
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">Mapping Teaching-Style Spectra in LLMs</h3>
+                <p class="mt-1.5 font-mono text-xs text-muted">
+                  With Lucas Jung (lead) and Rina Badariotti, supported by Inria.
+                </p>
+                <p class="mt-3 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                  Systematic pedagogical evaluation across 13 language models and 7 teaching axes, using LLM-as-judge validated by a second judge.
+                </p>
+              </div>
+
+              <!-- Verified Quantitative Table -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-hairline">
+                <div class="p-3 rounded-2xl bg-elevated">
+                  <div class="font-serif text-2xl sm:text-3xl text-primary">13</div>
+                  <div class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted mt-0.5">Models</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-elevated">
+                  <div class="font-serif text-2xl sm:text-3xl text-primary">7</div>
+                  <div class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted mt-0.5">Pedagogical Axes</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-elevated">
+                  <div class="font-serif text-2xl sm:text-3xl text-primary">1,000</div>
+                  <div class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted mt-0.5">Questions / 10 Subjects</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-elevated">
+                  <div class="font-serif text-2xl sm:text-3xl text-accent">9,977</div>
+                  <div class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted mt-0.5">Pairwise Judgments</div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Paper 2: SkinPerturb -->
+            <article class="rounded-3xl border border-hairline bg-card p-5 sm:p-7 space-y-4 cursor-pointer hover:border-hairline-strong transition-colors" data-bind-specimen="cell">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-bio-soft font-mono text-[10px] uppercase tracking-[0.14em] text-bio">Arc Virtual Cell Challenge 2026</span>
+                <span class="font-mono text-[11px] text-muted">Solo benchmark</span>
+              </div>
+
+              <div>
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">SkinPerturb</h3>
+                <p class="mt-2.5 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                  Solo benchmark for predicting how skin cells respond to perturbations, built as an entry for the Arc Virtual Cell Challenge 2026.
+                </p>
+                <p class="mt-2.5 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                  Working towards a foundation model of how cells respond to stimuli, with the long-term aim of in-silico drug testing instead of animals and treatment tailored to a patient's own cells.
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-bio-soft font-mono text-[10px] text-bio">Cellular perturbations</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">In-silico drug testing</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-tag font-mono text-[10px] text-secondary">Patient-specific cells</span>
+                </div>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.14em] text-bio hover:underline py-1" data-inspect="cell">Slice Cell in 3D</button>
+              </div>
+            </article>
+
+            <!-- Paper 3: Weight-editing agents -->
+            <article class="rounded-3xl border border-hairline bg-card p-5 sm:p-7 space-y-4 cursor-pointer hover:border-hairline-strong transition-colors" data-bind-specimen="gyro">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-tag font-mono text-[10px] uppercase tracking-[0.14em] text-primary">In progress</span>
+                <span class="font-mono text-[11px] text-muted">Planted-fault pilot</span>
+              </div>
+
+              <div>
+                <h3 class="font-serif text-2xl sm:text-3xl text-primary">Weight-Editing Agents</h3>
+                <p class="mt-2.5 text-sm sm:text-[15px] text-secondary leading-relaxed">
+                  An agent edits another model's parameters for a task, with performance measured before and after in a planted-fault pilot designed to test whether weight-editing agents understand what they edit and to make models less of a black box.
+                </p>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             CHAPTER 04: ROLES & UNAITE EVENTS
+             =================================================================== -->
+        <section id="community" data-chapter-specimen="armillary" class="scroll-mt-24">
+          <div class="mb-6">
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">04 / Leadership &amp; Community</p>
+            <h2 class="font-serif section-heading text-primary mt-1">Unaite &amp; UTOPIA</h2>
+          </div>
+
+          <!-- Adam's Leadership Roles -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+            <article class="rounded-3xl border border-hairline bg-card p-5 sm:p-6 space-y-2.5 cursor-pointer hover:border-hairline-strong transition-colors" data-bind-specimen="armillary">
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Board Member</span>
+              <h3 class="font-serif text-2xl sm:text-3xl text-primary">Unaite</h3>
+              <p class="text-sm text-secondary leading-relaxed">
+                Board member of Unaite, the federation of nine student AI associations across eight French grandes écoles.
+              </p>
+            </article>
+
+            <article class="rounded-3xl border border-hairline bg-card p-5 sm:p-6 space-y-2.5 cursor-pointer hover:border-hairline-strong transition-colors" data-bind-specimen="gyro">
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Président &amp; Head of Hackathons</span>
+              <h3 class="font-serif text-2xl sm:text-3xl text-primary">UTOPIA</h3>
+              <p class="text-sm text-secondary leading-relaxed">
+                Président and head of hackathons of UTOPIA, ESSEC's AI association, whose consulting arm builds AI automations for companies.
+              </p>
+            </article>
+          </div>
+
+          <!-- Unaite's Events (Explicitly attributed to Unaite, not personally Adam's) -->
+          <div class="pb-3 mb-2 border-b border-hairline flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="font-mono text-[11px] uppercase tracking-[0.16em] text-primary font-medium">Unaite's Events</h3>
+            <span class="font-mono text-[11px] text-muted">Organized by the Unaite federation</span>
+          </div>
+
+          <div>
+            <!-- Event 1: Paris Builds -->
+            <article class="index-row py-5 px-3 sm:px-4 rounded-2xl cursor-pointer" data-bind-specimen="armillary">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 class="font-serif text-2xl text-primary">Paris Builds</h4>
+                <span class="font-mono text-[11px] text-muted">27 to 28 June 2026 / 36 hours</span>
+              </div>
+              <p class="mt-2 text-sm text-secondary leading-relaxed">
+                Unaite's 36-hour AI and robotics hackathon with 350+ applications, 150 builders, and 36 teams. The jury included Nicolas Dessaigne of Y Combinator, and two teams formed there joined Y Combinator.
+              </p>
+            </article>
+
+            <!-- Event 2: HackEurope -->
+            <article class="index-row py-5 px-3 sm:px-4 rounded-2xl cursor-pointer" data-bind-specimen="armillary">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 class="font-serif text-2xl text-primary">HackEurope</h4>
+                <span class="font-mono text-[11px] text-accent">1,000+ builders / 3 cities</span>
+              </div>
+              <p class="mt-2 text-sm text-secondary leading-relaxed">
+                Unaite's multi-city hackathon uniting 1,000+ builders across Paris, Dublin, and Stockholm, with the Paris hub at CentraleSupélec.
+              </p>
+            </article>
+
+            <!-- Event 3: Hack Voodoo -->
+            <article class="index-row py-5 px-3 sm:px-4 rounded-2xl cursor-pointer" data-bind-specimen="armillary">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 class="font-serif text-2xl text-primary">Hack Voodoo</h4>
+                <span class="font-mono text-[11px] text-muted">April 2026 / 30 hours</span>
+              </div>
+              <p class="mt-2 text-sm text-secondary leading-relaxed">
+                Organized by Unaite with Anthropic and Voodoo for teams of three, giving every participant access to Anthropic's latest models.
+              </p>
+            </article>
+
+            <!-- Event 4: Paper Club -->
+            <article class="index-row py-5 px-3 sm:px-4 rounded-2xl cursor-pointer" data-bind-specimen="armillary">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 class="font-serif text-2xl text-primary">Paper Club</h4>
+                <span class="font-mono text-[11px] text-muted">176 applied / 115 seats</span>
+              </div>
+              <p class="mt-2 text-sm text-secondary leading-relaxed">
+                Unaite's long-form researcher talks; for Emmanuel Ameisen of Anthropic, 176 applied for 115 seats.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             CHAPTER 05: ELSEWHERE
+             =================================================================== -->
+        <section id="elsewhere" data-chapter-specimen="knight" class="scroll-mt-24">
+          <div class="mb-6">
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">05 / Elsewhere</p>
+            <h2 class="font-serif section-heading text-primary mt-1">Outside the lab</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <article class="rounded-3xl border border-hairline bg-card p-5 sm:p-6 space-y-2 cursor-pointer hover:border-hairline-strong transition-colors" data-bind-specimen="knight">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Board</span>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.12em] text-muted hover:text-accent" data-inspect="knight">3D Knight</button>
+              </div>
+              <h3 class="font-serif text-2xl text-primary">Chess</h3>
+              <p class="text-sm text-secondary leading-relaxed">
+                Chess and tactical play at the board.
+              </p>
+            </article>
+
+            <article class="rounded-3xl border border-hairline bg-card p-5 sm:p-6 space-y-2 cursor-pointer hover:border-hairline-strong transition-colors" data-bind-specimen="f1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Telemetry</span>
+                <button type="button" class="inspect-trigger font-mono text-[10px] uppercase tracking-[0.12em] text-muted hover:text-accent" data-inspect="f1">3D F1 Wheel</button>
+              </div>
+              <h3 class="font-serif text-2xl text-primary">Formula 1 &amp; Statistics</h3>
+              <p class="text-sm text-secondary leading-relaxed">
+                Formula 1 racing and the statistics behind it.
+              </p>
+            </article>
+
+            <article class="rounded-3xl border border-hairline bg-card p-5 sm:p-6 space-y-2 cursor-pointer hover:border-hairline-strong transition-colors" data-bind-specimen="gyro">
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Languages</span>
+              <h3 class="font-serif text-2xl text-primary">Four Languages</h3>
+              <p class="text-sm text-secondary leading-relaxed">
+                Speaks French, English, and Arabic, and is learning Mandarin.
+              </p>
+            </article>
+
+            <article class="rounded-3xl border border-hairline bg-card p-5 sm:p-6 space-y-2 cursor-pointer hover:border-hairline-strong transition-colors" data-bind-specimen="armillary">
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Geography</span>
+              <h3 class="font-serif text-2xl text-primary">Cities &amp; Exchange</h3>
+              <p class="text-sm text-secondary leading-relaxed">
+                Network across Paris, Dubai, and London, with an exchange at UCD Dublin in spring 2027.
+              </p>
+            </article>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         CHAPTER 06: CONTACT & COLOPHON FOOTER
+         ======================================================================= -->
+    <footer id="contact" class="border-t border-hairline py-14 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-7 space-y-3">
+          <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">06 / Contact</p>
+          <h2 class="font-serif section-heading text-primary">Get in touch</h2>
+          <p class="text-sm sm:text-base text-secondary max-w-xl leading-relaxed">
+            AIDAMS double-degree student at CentraleSupélec and ESSEC, Paris. Open to conversations on AI engineering, interpretability and virtual-cell research, or Unaite and UTOPIA hackathons.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <a
+              href="mailto:adamzeraiki@gmail.com"
+              class="flex-1 inline-flex items-center justify-between gap-2 px-5 py-3.5 rounded-2xl bg-[#121215] text-[#F4F1EA] text-sm font-medium hover:bg-[#C84B1F] transition-colors min-h-[48px]"
+            >
+              <span class="truncate">adamzeraiki@gmail.com</span>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+              </svg>
+            </a>
+            <button
+              id="btn-copy-email"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl border border-hairline bg-card font-mono text-xs uppercase tracking-[0.12em] text-primary hover:border-hairline-strong transition-colors min-h-[48px] shrink-0"
+            >
+              <span>Copy</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <a
+              href="https://github.com/Azzbee"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-between px-4 py-3 rounded-2xl border border-hairline bg-card font-mono text-xs uppercase tracking-[0.12em] text-primary hover:border-hairline-strong transition-colors min-h-[44px]"
+            >
+              <span>GitHub</span>
+              <span class="text-muted">Azzbee</span>
+            </a>
+            <a
+              href="https://linkedin.com/in/adam-zeraiki"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-between px-4 py-3 rounded-2xl border border-hairline bg-card font-mono text-xs uppercase tracking-[0.12em] text-primary hover:border-hairline-strong transition-colors min-h-[44px]"
+            >
+              <span>LinkedIn</span>
+              <span class="text-muted">adam-zeraiki</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-6 border-t border-hairline flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+        <span>Adam Zeraiki / Paris</span>
+        <a href="#top" class="hover:text-primary transition-colors">Back to top</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- =========================================================================
+       JAVASCRIPT: REAL-TIME THREE.JS X-RAY CLIPPING-PLANE SPECIMEN WORKBENCH
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+       * 1. MOTION PREFERENCE & APPLICATION STATE
+       * ---------------------------------------------------------------------*/
+      const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let prefersReducedMotion = motionMedia.matches;
+
+      const SPECIMEN_META = {
+        gyro: {
+          code: 'SPECIMEN 01 / 06',
+          title: 'Multi-Agent Core',
+          tag: 'Systems & Models',
+          caption: 'Nested orchestration gimbals and internal parameter lattice linked to Alfred, L\'Oréal Beauty Tech, Lattice, and the weight-editing agent pilot.'
+        },
+        cell: {
+          code: 'SPECIMEN 02 / 06',
+          title: 'SkinPerturb Virtual Cell',
+          tag: 'Virtual Cells',
+          caption: 'Translucent outer membrane sliced open to expose cytoplasmic filaments, receptor nodes, and cellular perturbation signals for the Arc Virtual Cell Challenge 2026.'
+        },
+        lens: {
+          code: 'SPECIMEN 03 / 06',
+          title: 'Surgical Vision Lens',
+          tag: 'Computer Vision',
+          caption: 'Anodized optical barrel and multi-coated sapphire glass paired with internal ray-path cones and detection reticle for YOLOv8 surgical-tool recognition in Lviv and CNN defect detection at EDF R&D.'
+        },
+        armillary: {
+          code: 'SPECIMEN 04 / 06',
+          title: 'European Hub Armillary',
+          tag: 'Unaite & Cities',
+          caption: 'Geodesic obsidian sphere and brass meridian rings linking Unaite\'s HackEurope hubs (Paris, Dublin, Stockholm) alongside Noura in Paris and a network across Paris, Dubai, and London.'
+        },
+        knight: {
+          code: 'SPECIMEN 05 / 06',
+          title: 'Porcelain Chess Knight',
+          tag: 'Chess & Craft',
+          caption: 'Glazed porcelain profile and brushed brass crest sliced open to reveal its internal geometric spine truss, representing chess and focused craft.'
+        },
+        f1: {
+          code: 'SPECIMEN 06 / 06',
+          title: 'Carbon F1 Wheel',
+          tag: 'Formula 1 Stats',
+          caption: 'Woven carbon-fiber chassis and telemetry OLED trace display sliced to expose its internal circuit bus and encoder shafts, representing Formula 1 and its statistics.'
+        }
+      };
+
+      const state = {
+        activeSpecimen: 'gyro',
+        passMode: 'slice', // 'slice' | 'surface' | 'xray' | 'mesh'
+        splitNorm: 0.54,
+        targetSplitNorm: 0.54,
+        orbitYaw: 0.35,
+        orbitPitch: 0.16,
+        targetYaw: 0.35,
+        targetPitch: 0.16,
+        isDragging: false,
+        dragX: 0,
+        dragY: 0,
+        isHoveringViewport: false
+      };
+
+      let workbenchEngine = null;
+
+      motionMedia.addEventListener('change', (e) => {
+        prefersReducedMotion = e.matches;
+        if (workbenchEngine) {
+          workbenchEngine.renderOnce();
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+       * 2. UI CONTROLS (THEME, MOBILE DRAWER, CLIPBOARD, PROJECT FILTERS)
+       * ---------------------------------------------------------------------*/
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2500);
+      }
+
+      // Copy email using execCommand for iframe compatibility
+      document.getElementById('btn-copy-email')?.addEventListener('click', () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = 'adamzeraiki@gmail.com';
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Copied adamzeraiki@gmail.com');
+        } catch (err) {
+          showToast('Email: adamzeraiki@gmail.com');
+        }
+      });
+
+      // Paper Monograph / Dark Blueprint Theme Toggle
+      const themeBtn = document.getElementById('btn-theme-toggle');
+      const themeLabel = document.getElementById('theme-label');
+      const themeDot = document.getElementById('theme-dot');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const isBlueprint = document.documentElement.getAttribute('data-theme') === 'blueprint';
+          if (isBlueprint) {
+            document.documentElement.removeAttribute('data-theme');
+            themeBtn.setAttribute('aria-pressed', 'false');
+            if (themeLabel) themeLabel.textContent = 'Blueprint';
+            if (themeDot) themeDot.style.backgroundColor = 'transparent';
+          } else {
+            document.documentElement.setAttribute('data-theme', 'blueprint');
+            themeBtn.setAttribute('aria-pressed', 'true');
+            if (themeLabel) themeLabel.textContent = 'Paper';
+            if (themeDot) themeDot.style.backgroundColor = '#EB6A38';
+          }
+        });
+      }
+
+      // Mobile Navigation Drawer
+      const mobileBtn = document.getElementById('btn-mobile-menu');
+      const mobileDrawer = document.getElementById('mobile-drawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => {
+          const open = !mobileDrawer.classList.contains('hidden');
+          mobileDrawer.classList.toggle('hidden');
+          mobileBtn.setAttribute('aria-expanded', String(!open));
+        });
+        document.querySelectorAll('.mobile-link').forEach((a) => {
+          a.addEventListener('click', () => {
+            mobileDrawer.classList.add('hidden');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // Project Filter Buttons
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const projectRows = document.querySelectorAll('.project-row');
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-[#121215]', active);
+            b.classList.toggle('text-[#F4F1EA]', active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-hairline', !active);
+            b.classList.toggle('text-secondary', !active);
+          });
+          projectRows.forEach((row) => {
+            const cat = row.getAttribute('data-category');
+            row.style.display = (filter === 'all' || cat === filter) ? '' : 'none';
+          });
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+       * 3. PROCEDURAL PBR TEXTURES & HDR STUDIO ENVIRONMENT
+       * ---------------------------------------------------------------------*/
+      function makeCarbonTextures() {
+        const size = 256;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+
+        const b = document.createElement('canvas');
+        b.width = size;
+        b.height = size;
+        const bCtx = b.getContext('2d');
+
+        ctx.fillStyle = '#111216';
+        ctx.fillRect(0, 0, size, size);
+        bCtx.fillStyle = '#555555';
+        bCtx.fillRect(0, 0, size, size);
+
+        const step = 16;
+        for (let y = 0; y < size; y += step) {
+          for (let x = 0; x < size; x += step) {
+            const offset = ((y / step) % 4) * (step / 2);
+            const diag = (((x + offset) / step) % 2) < 1;
+            const g = ctx.createLinearGradient(x, y, x + step, y + step);
+            if (diag) {
+              g.addColorStop(0, '#1A1C22');
+              g.addColorStop(0.5, '#2E323D');
+              g.addColorStop(1, '#12141A');
+            } else {
+              g.addColorStop(0, '#0C0D11');
+              g.addColorStop(0.5, '#1F222B');
+              g.addColorStop(1, '#0B0C0F');
+            }
+            ctx.fillStyle = g;
+            ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
+            bCtx.fillStyle = diag ? '#D0D0D0' : '#707070';
+            bCtx.fillRect(x + 1, y + 1, step - 2, step - 2);
+          }
+        }
+
+        const map = new THREE.CanvasTexture(c);
+        map.wrapS = map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(5, 5);
+
+        const bumpMap = new THREE.CanvasTexture(b);
+        bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+        bumpMap.repeat.set(5, 5);
+        return { map, bumpMap };
+      }
+
+      function makeBrushedTexture(baseHex, streakHex) {
+        const size = 256;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, size, size);
+
+        for (let i = 0; i < 600; i++) {
+          const y = Math.random() * size;
+          ctx.strokeStyle = streakHex;
+          ctx.globalAlpha = 0.04 + Math.random() * 0.09;
+          ctx.lineWidth = 0.6 + Math.random();
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(size, y + (Math.random() - 0.5) * 1.4);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 2);
+        return tex;
+      }
+
+      function makeTelemetryTexture() {
+        const w = 512;
+        const h = 256;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#05070B';
+        ctx.fillRect(0, 0, w, h);
+
+        // Minimal telemetry grid
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.lineWidth = 1;
+        for (let x = 24; x < w; x += 32) {
+          ctx.beginPath();
+          ctx.moveTo(x, 18);
+          ctx.lineTo(x, h - 18);
+          ctx.stroke();
+        }
+        for (let y = 24; y < h; y += 32) {
+          ctx.beginPath();
+          ctx.moveTo(18, y);
+          ctx.lineTo(w - 18, y);
+          ctx.stroke();
+        }
+
+        // RPM bar segments (pure visual signal, zero invented numbers)
+        for (let i = 0; i < 16; i++) {
+          ctx.fillStyle = i < 9 ? '#38BDF8' : i < 13 ? '#EB6A38' : '#EF4444';
+          ctx.globalAlpha = i < 12 ? 0.92 : 0.22;
+          ctx.fillRect(32 + i * 28, 22, 20, 12);
+        }
+        ctx.globalAlpha = 1;
+
+        // Trace 1
+        ctx.strokeStyle = '#EB6A38';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let x = 32; x <= w - 32; x += 6) {
+          const t = (x - 32) / (w - 64);
+          const y = 148 - Math.sin(t * Math.PI * 2.5) * 42 - Math.cos(t * Math.PI * 5.1) * 14;
+          if (x === 32) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Trace 2
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 32; x <= w - 32; x += 6) {
+          const t = (x - 32) / (w - 64);
+          const y = 166 - Math.cos(t * Math.PI * 2.0 + 0.5) * 32 + Math.sin(t * Math.PI * 6) * 9;
+          if (x === 32) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#9C9890';
+        ctx.font = '600 18px monospace';
+        ctx.fillText('TELEMETRY', 32, 228);
+        ctx.fillStyle = '#EB6A38';
+        ctx.fillText('STRATEGY / TRACE', 300, 228);
+
+        return new THREE.CanvasTexture(c);
+      }
+
+      function createStudioEnvironment(renderer) {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x07080B);
+
+        const panel = (hex, mult, w, h, pos, rot) => {
+          const m = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({
+              color: new THREE.Color(hex).multiplyScalar(mult),
+              side: THREE.DoubleSide
+            })
+          );
+          m.position.set(pos[0], pos[1], pos[2]);
+          m.rotation.set(rot[0], rot[1], rot[2]);
+          envScene.add(m);
+        };
+
+        panel(0xFFF5E6, 2.6, 14, 10, [0, 9, 2], [Math.PI / 2, 0, 0]);
+        panel(0xBAE6FD, 2.1, 8, 14, [-11, 2, 4], [0, Math.PI / 2.2, 0]);
+        panel(0xFB923C, 2.2, 7, 13, [11, 1, -2], [0, -Math.PI / 2.1, 0]);
+        panel(0xFFFFFF, 1.8, 12, 4, [0, 6, -10], [0.35, 0, 0]);
+        panel(0x1E293B, 0.8, 18, 18, [0, -9, 0], [-Math.PI / 2, 0, 0]);
+
+        const rt = pmrem.fromScene(envScene, 0.035);
+        pmrem.dispose();
+        return rt.texture;
+      }
+
+      /* -----------------------------------------------------------------------
+       * 4. DUAL-PASS SPECIMEN BUILDER (PHOTOREAL SURFACE + X-RAY INTERNALS)
+       *    Every object has a matched surfaceGroup and xrayGroup so the live
+       *    clipping plane slices cleanly between outer craft and inner structure.
+       * ---------------------------------------------------------------------*/
+      function cloneAsWireframe(sourceGroup, wireMat) {
+        const wfGroup = new THREE.Group();
+        sourceGroup.traverse((child) => {
+          if (child.isMesh && child.geometry) {
+            const m = new THREE.Mesh(child.geometry, wireMat);
+            m.position.copy(child.position);
+            m.rotation.copy(child.rotation);
+            m.scale.copy(child.scale);
+            wfGroup.add(m);
+          }
+        });
+        return wfGroup;
+      }
+
+      function buildAllSpecimens(mats) {
+        const specimens = {};
+
+        /* --- SPECIMEN 01: MULTI-AGENT CORE (GYRO) --- */
+        (function () {
+          const root = new THREE.Group();
+          const surface = new THREE.Group();
+          const internal = new THREE.Group();
+
+          const r1 = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.046, 20, 72), mats.brass);
+          const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.90, 0.04, 20, 64), mats.darkMetal);
+          const r3 = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.032, 20, 56), mats.brass);
+          r2.rotation.x = Math.PI / 3;
+          r3.rotation.y = Math.PI / 3;
+          surface.add(r1, r2, r3);
+
+          const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 0), mats.amberCore);
+          surface.add(core);
+
+          const nodePts = [
+            new THREE.Vector3(0.58, 0.44, 0.34),
+            new THREE.Vector3(-0.54, 0.48, -0.32),
+            new THREE.Vector3(0.46, -0.50, -0.44),
+            new THREE.Vector3(-0.50, -0.44, 0.46),
+            new THREE.Vector3(0.0, 0.74, -0.18),
+            new THREE.Vector3(0.0, -0.74, 0.18),
+            new THREE.Vector3(0.70, 0.0, -0.06)
+          ];
+          const nGeo = new THREE.SphereGeometry(0.07, 16, 16);
+          nodePts.forEach((p, idx) => {
+            const n = new THREE.Mesh(nGeo, idx % 2 === 0 ? mats.brass : mats.cyanGlow);
+            n.position.copy(p);
+            surface.add(n);
+          });
+
+          // Matched Wireframe Shell + Illuminated Internal Parameter Matrix
+          const wf = cloneAsWireframe(surface, mats.xrayWireCyan);
+          internal.add(wf);
+
+          // Internal Parameter Lattice Lines (visible in X-Ray & Slice right half)
+          const lineCoords = [];
+          nodePts.forEach((p, i) => {
+            lineCoords.push(0, 0, 0, p.x, p.y, p.z);
+            const nxt = nodePts[(i + 1) % nodePts.length];
+            lineCoords.push(p.x, p.y, p.z, nxt.x, nxt.y, nxt.z);
+            const opp = nodePts[(i + 3) % nodePts.length];
+            lineCoords.push(p.x, p.y, p.z, opp.x, opp.y, opp.z);
+          });
+          const lGeo = new THREE.BufferGeometry();
+          lGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineCoords, 3));
+          internal.add(new THREE.LineSegments(lGeo, mats.xrayLineAmber));
+
+          const innerCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 1), mats.xrayCoreAmber);
+          internal.add(innerCore);
+
+          // Sync animated gimbal rings on both surface and wireframe clones
+          const wfRings = [wf.children[0], wf.children[1], wf.children[2]];
+          const wfCore = wf.children[3];
+
+          root.add(surface, internal);
+          root.userData = {
+            surface,
+            internal,
+            update: (t) => {
+              r1.rotation.z = t * 0.34;
+              r2.rotation.y = -t * 0.46;
+              r3.rotation.x = t * 0.54;
+              core.rotation.y = t * 0.65;
+              if (wfRings[0]) wfRings[0].rotation.copy(r1.rotation);
+              if (wfRings[1]) wfRings[1].rotation.copy(r2.rotation);
+              if (wfRings[2]) wfRings[2].rotation.copy(r3.rotation);
+              if (wfCore) wfCore.rotation.copy(core.rotation);
+              innerCore.rotation.y = -t * 0.9;
+            }
+          };
+          specimens.gyro = root;
+        })();
+
+        /* --- SPECIMEN 02: SKINPERTURB VIRTUAL CELL --- */
+        (function () {
+          const root = new THREE.Group();
+          const surface = new THREE.Group();
+          const internal = new THREE.Group();
+
+          const memGeo = new THREE.IcosahedronGeometry(1.12, 4);
+          const pos = memGeo.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+            const n = 1 + 0.06 * Math.sin(x * 3.1) * Math.cos(y * 3.1) + 0.045 * Math.sin(z * 4.0 + x * 2.0);
+            pos.setXYZ(i, x * n, y * n, z * n);
+          }
+          memGeo.computeVertexNormals();
+
+          const membrane = new THREE.Mesh(memGeo, mats.cellMembrane);
+          surface.add(membrane);
+
+          const nucleus = new THREE.Mesh(new THREE.IcosahedronGeometry(0.44, 3), mats.amberCore);
+          surface.add(nucleus);
+
+          // Cytoplasmic organelle filaments
+          for (let i = 0; i < 6; i++) {
+            const a0 = (i / 6) * Math.PI * 2;
+            const pts = [];
+            for (let j = 0; j < 6; j++) {
+              const t = j / 5;
+              const r = 0.56 + Math.sin(t * Math.PI) * 0.34;
+              pts.push(new THREE.Vector3(Math.cos(a0 + t * 1.1) * r, (t - 0.5) * 0.96, Math.sin(a0 + t * 1.1) * r));
+            }
+            const tube = new THREE.Mesh(
+              new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.024, 10, false),
+              i % 2 === 0 ? mats.cyanGlow : mats.brass
+            );
+            surface.add(tube);
+          }
+
+          // Matched Wireframe + Glowing Perturbation Signal Network inside Cell
+          const wf = cloneAsWireframe(surface, mats.xrayWireCyan);
+          internal.add(wf);
+
+          const innerShell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.58, 1), mats.xrayWireAmber);
+          internal.add(innerShell);
+
+          const receptorGroup = new THREE.Group();
+          const bGeo = new THREE.SphereGeometry(0.056, 12, 12);
+          const sigLines = [];
+          for (let i = 0; i < 16; i++) {
+            const phi = Math.acos(1 - (2 * (i + 0.5)) / 16);
+            const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+            const r = 1.26;
+            const px = r * Math.sin(phi) * Math.cos(theta);
+            const py = r * Math.cos(phi);
+            const pz = r * Math.sin(phi) * Math.sin(theta);
+            const b = new THREE.Mesh(bGeo, i % 3 === 0 ? mats.xrayCoreAmber : mats.cyanGlow);
+            b.position.set(px, py, pz);
+            receptorGroup.add(b);
+            sigLines.push(0, 0, 0, px, py, pz);
+          }
+          const sigGeo = new THREE.BufferGeometry();
+          sigGeo.setAttribute('position', new THREE.Float32BufferAttribute(sigLines, 3));
+          receptorGroup.add(new THREE.LineSegments(sigGeo, mats.xrayLineCyan));
+          internal.add(receptorGroup);
+
+          root.add(surface, internal);
+          root.userData = {
+            surface,
+            internal,
+            update: (t) => {
+              const s = 1 + Math.sin(t * 2.0) * 0.05;
+              nucleus.scale.setScalar(s);
+              if (wf.children[1]) wf.children[1].scale.setScalar(s);
+              receptorGroup.rotation.y = t * 0.25;
+              innerShell.rotation.y = -t * 0.35;
+            }
+          };
+          specimens.cell = root;
+        })();
+
+        /* --- SPECIMEN 03: SURGICAL VISION OPTICAL LENS --- */
+        (function () {
+          const root = new THREE.Group();
+          const surface = new THREE.Group();
+          const internal = new THREE.Group();
+
+          const barrelPts = [
+            new THREE.Vector2(0.0, -0.72),
+            new THREE.Vector2(0.58, -0.72),
+            new THREE.Vector2(0.65, -0.62),
+            new THREE.Vector2(0.65, -0.24),
+            new THREE.Vector2(0.76, -0.18),
+            new THREE.Vector2(0.76, 0.28),
+            new THREE.Vector2(0.84, 0.36),
+            new THREE.Vector2(0.84, 0.62),
+            new THREE.Vector2(0.72, 0.66),
+            new THREE.Vector2(0.68, 0.44)
+          ];
+          const barrel = new THREE.Mesh(new THREE.LatheGeometry(barrelPts, 48), mats.darkMetal);
+          barrel.rotation.x = Math.PI / 2;
+          surface.add(barrel);
+
+          const rA = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.026, 16, 56), mats.brass);
+          rA.position.z = 0.05;
+          const rB = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.022, 16, 56), mats.brass);
+          rB.position.z = 0.50;
+          surface.add(rA, rB);
+
+          const frontGlass = new THREE.Mesh(
+            new THREE.SphereGeometry(0.68, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.36),
+            mats.sapphireGlass
+          );
+          frontGlass.rotation.x = Math.PI / 2;
+          frontGlass.position.z = -0.02;
+          surface.add(frontGlass);
+
+          // Matched Wireframe + Internal Optical Ray Cone & Detection Reticle
+          const wf = cloneAsWireframe(surface, mats.xrayWireCyan);
+          internal.add(wf);
+
+          const opticalCone = new THREE.Mesh(
+            new THREE.ConeGeometry(0.54, 1.15, 24, 1, true),
+            mats.xrayWireAmber
+          );
+          opticalCone.rotation.x = Math.PI / 2;
+          opticalCone.position.z = 0.02;
+          internal.add(opticalCone);
+
+          const reticle = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.016, 12, 48), mats.xrayCoreAmber);
+          reticle.position.z = 0.28;
+          internal.add(reticle);
+
+          // Bounding-box detection corners inside lens optical axis
+          const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.52, 0.52, 0.16));
+          const bbox = new THREE.LineSegments(boxEdges, mats.xrayLineCyan);
+          bbox.position.z = 0.34;
+          internal.add(bbox);
+
+          root.add(surface, internal);
+          root.userData = {
+            surface,
+            internal,
+            update: (t) => {
+              reticle.rotation.z = t * 0.5;
+              bbox.rotation.z = -t * 0.3;
+            }
+          };
+          specimens.lens = root;
+        })();
+
+        /* --- SPECIMEN 04: EUROPEAN HUB ARMILLARY --- */
+        (function () {
+          const root = new THREE.Group();
+          const surface = new THREE.Group();
+          const internal = new THREE.Group();
+
+          const globe = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 2), mats.darkMetal);
+          surface.add(globe);
+
+          const rEq = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.028, 18, 72), mats.brass);
+          rEq.rotation.x = Math.PI / 2.2;
+          const rM1 = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.022, 16, 64), mats.brass);
+          rM1.rotation.y = 0.42;
+          const rM2 = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.02, 16, 64), mats.brass);
+          rM2.rotation.y = -0.82;
+          rM2.rotation.x = 0.34;
+          surface.add(rEq, rM1, rM2);
+
+          // Paris, Dublin, Stockholm beacons + connecting arcs
+          const hubs = [
+            new THREE.Vector3(0.30, 0.58, 0.44),
+            new THREE.Vector3(-0.36, 0.65, 0.30),
+            new THREE.Vector3(0.45, 0.68, -0.15)
+          ];
+          const bGeo = new THREE.SphereGeometry(0.072, 16, 16);
+          hubs.forEach((h) => {
+            const b = new THREE.Mesh(bGeo, mats.amberCore);
+            b.position.copy(h);
+            surface.add(b);
+          });
+
+          [[0, 1], [0, 2], [1, 2]].forEach(([a, b]) => {
+            const mid = hubs[a].clone().add(hubs[b]).multiplyScalar(0.5).normalize().multiplyScalar(1.14);
+            const arc = new THREE.Mesh(
+              new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(hubs[a], mid, hubs[b]), 24, 0.018, 8, false),
+              mats.amberCore
+            );
+            surface.add(arc);
+          });
+
+          // Matched Wireframe + Radial Geodesic Coordinate Core
+          const wf = cloneAsWireframe(surface, mats.xrayWireCyan);
+          internal.add(wf);
+
+          const innerCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), mats.xrayWireAmber);
+          internal.add(innerCore);
+
+          const spokes = [];
+          hubs.forEach((h) => {
+            spokes.push(0, 0, 0, h.x, h.y, h.z);
+          });
+          const spGeo = new THREE.BufferGeometry();
+          spGeo.setAttribute('position', new THREE.Float32BufferAttribute(spokes, 3));
+          internal.add(new THREE.LineSegments(spGeo, mats.xrayLineAmber));
+
+          root.add(surface, internal);
+          root.userData = {
+            surface,
+            internal,
+            update: (t) => {
+              rEq.rotation.z = t * 0.25;
+              if (wf.children[1]) wf.children[1].rotation.copy(rEq.rotation);
+              innerCore.rotation.y = -t * 0.4;
+            }
+          };
+          specimens.armillary = root;
+        })();
+
+        /* --- SPECIMEN 05: PORCELAIN & BRASS CHESS KNIGHT --- */
+        (function () {
+          const root = new THREE.Group();
+          const surface = new THREE.Group();
+          const internal = new THREE.Group();
+
+          const basePts = [
+            new THREE.Vector2(0.0, 0.0),
+            new THREE.Vector2(0.66, 0.0),
+            new THREE.Vector2(0.68, 0.08),
+            new THREE.Vector2(0.58, 0.16),
+            new THREE.Vector2(0.54, 0.22),
+            new THREE.Vector2(0.44, 0.30),
+            new THREE.Vector2(0.46, 0.37),
+            new THREE.Vector2(0.36, 0.46),
+            new THREE.Vector2(0.33, 0.60),
+            new THREE.Vector2(0.0, 0.62)
+          ];
+          const base = new THREE.Mesh(new THREE.LatheGeometry(basePts, 44), mats.porcelain);
+          base.position.y = -1.1;
+          surface.add(base);
+
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.455, 0.034, 18, 44), mats.brass);
+          collar.rotation.x = Math.PI / 2;
+          collar.position.y = -0.74;
+          surface.add(collar);
+
+          const shape = new THREE.Shape();
+          shape.moveTo(-0.32, -0.54);
+          shape.bezierCurveTo(-0.44, -0.10, -0.46, 0.44, -0.28, 0.82);
+          shape.bezierCurveTo(-0.18, 1.00, -0.04, 1.12, 0.06, 1.20);
+          shape.lineTo(0.15, 1.30);
+          shape.lineTo(0.22, 1.08);
+          shape.bezierCurveTo(0.44, 0.94, 0.62, 0.68, 0.66, 0.46);
+          shape.bezierCurveTo(0.68, 0.36, 0.58, 0.28, 0.48, 0.30);
+          shape.bezierCurveTo(0.36, 0.33, 0.25, 0.42, 0.17, 0.46);
+          shape.bezierCurveTo(0.15, 0.26, 0.28, 0.06, 0.36, -0.22);
+          shape.bezierCurveTo(0.40, -0.36, 0.36, -0.50, 0.28, -0.54);
+          shape.closePath();
+
+          const headGeo = new THREE.ExtrudeGeometry(shape, {
+            depth: 0.28,
+            bevelEnabled: true,
+            bevelSegments: 6,
+            steps: 2,
+            bevelSize: 0.11,
+            bevelThickness: 0.12
+          });
+          headGeo.center();
+          const head = new THREE.Mesh(headGeo, mats.porcelain);
+          head.position.set(0.05, 0.24, 0);
+          surface.add(head);
+
+          const maneCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.34, -0.50, 0),
+            new THREE.Vector3(-0.48, -0.02, 0),
+            new THREE.Vector3(-0.44, 0.50, 0),
+            new THREE.Vector3(-0.22, 0.92, 0),
+            new THREE.Vector3(0.03, 1.12, 0)
+          ]);
+          const mane = new THREE.Mesh(new THREE.TubeGeometry(maneCurve, 32, 0.044, 14, false), mats.brass);
+          surface.add(mane);
+
+          // Matched Wireframe + Internal Geometric Spine Truss
+          const wf = cloneAsWireframe(surface, mats.xrayWireCyan);
+          internal.add(wf);
+
+          const spineCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.0, -0.95, 0),
+            new THREE.Vector3(-0.08, -0.35, 0),
+            new THREE.Vector3(-0.14, 0.30, 0),
+            new THREE.Vector3(0.12, 0.72, 0),
+            new THREE.Vector3(0.42, 0.48, 0)
+          ]);
+          const spine = new THREE.Mesh(new THREE.TubeGeometry(spineCurve, 28, 0.055, 10, false), mats.xrayCoreAmber);
+          internal.add(spine);
+
+          const brainOct = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), mats.xrayWireAmber);
+          brainOct.position.set(0.08, 0.62, 0);
+          internal.add(brainOct);
+
+          root.add(surface, internal);
+          root.userData = {
+            surface,
+            internal,
+            update: (t) => {
+              brainOct.rotation.y = t * 0.9;
+            }
+          };
+          specimens.knight = root;
+        })();
+
+        /* --- SPECIMEN 06: CARBON-FIBER F1 STEERING WHEEL --- */
+        (function () {
+          const root = new THREE.Group();
+          const surface = new THREE.Group();
+          const internal = new THREE.Group();
+
+          const wShape = new THREE.Shape();
+          wShape.moveTo(-1.08, 0.54);
+          wShape.quadraticCurveTo(-0.56, 0.70, 0, 0.70);
+          wShape.quadraticCurveTo(0.56, 0.70, 1.08, 0.54);
+          wShape.quadraticCurveTo(1.28, 0.36, 1.26, 0.0);
+          wShape.quadraticCurveTo(1.24, -0.48, 0.98, -0.60);
+          wShape.quadraticCurveTo(0.58, -0.66, 0.42, -0.50);
+          wShape.quadraticCurveTo(0.0, -0.58, -0.42, -0.50);
+          wShape.quadraticCurveTo(-0.58, -0.66, -0.98, -0.60);
+          wShape.quadraticCurveTo(-1.24, -0.48, -1.26, 0.0);
+          wShape.quadraticCurveTo(-1.28, 0.36, -1.08, 0.54);
+
+          const hL = new THREE.Path();
+          hL.absellipse(-0.84, 0.04, 0.16, 0.27, 0, Math.PI * 2, true, 0);
+          wShape.holes.push(hL);
+          const hR = new THREE.Path();
+          hR.absellipse(0.84, 0.04, 0.16, 0.27, 0, Math.PI * 2, true, 0);
+          wShape.holes.push(hR);
+
+          const bodyGeo = new THREE.ExtrudeGeometry(wShape, {
+            depth: 0.16,
+            bevelEnabled: true,
+            bevelSegments: 4,
+            bevelSize: 0.036,
+            bevelThickness: 0.036
+          });
+          bodyGeo.center();
+          surface.add(new THREE.Mesh(bodyGeo, mats.carbon));
+
+          const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.45, 0.06), mats.darkMetal);
+          screenFrame.position.set(0, 0.19, 0.095);
+          surface.add(screenFrame);
+
+          const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 0.38), mats.telemetry);
+          screen.position.set(0, 0.19, 0.128);
+          surface.add(screen);
+
+          // Anodized Rotary Dials
+          const dials = [
+            { x: -0.35, y: -0.23, m: mats.brass, r: 0.095 },
+            { x: 0.0, y: -0.26, m: mats.porcelain, r: 0.105 },
+            { x: 0.35, y: -0.23, m: mats.cyanGlow, r: 0.095 },
+            { x: -0.58, y: 0.33, m: mats.amberCore, r: 0.055 },
+            { x: 0.58, y: 0.33, m: mats.amberCore, r: 0.055 }
+          ];
+          dials.forEach((d) => {
+            const dial = new THREE.Mesh(new THREE.CylinderGeometry(d.r, d.r * 1.05, 0.09, 18), d.m);
+            dial.rotation.x = Math.PI / 2;
+            dial.position.set(d.x, d.y, 0.125);
+            surface.add(dial);
+          });
+
+          // Side Matte Grips & Rear Shift Paddles
+          const gGeo = new THREE.CylinderGeometry(0.115, 0.12, 0.74, 18);
+          const gL = new THREE.Mesh(gGeo, mats.matteGrip);
+          gL.position.set(-1.14, -0.02, 0);
+          gL.rotation.z = -0.08;
+          const gR = gL.clone();
+          gR.position.x = 1.14;
+          gR.rotation.z = 0.08;
+          surface.add(gL, gR);
+
+          const pGeo = new THREE.BoxGeometry(0.38, 0.16, 0.03);
+          const pL = new THREE.Mesh(pGeo, mats.brass);
+          pL.position.set(-0.62, 0.16, -0.18);
+          pL.rotation.y = 0.24;
+          const pR = pL.clone();
+          pR.position.x = 0.62;
+          pR.rotation.y = -0.24;
+          surface.add(pL, pR);
+
+          // Matched Wireframe + Internal Circuit Bus & Encoder Shafts
+          const wf = cloneAsWireframe(surface, mats.xrayWireCyan);
+          internal.add(wf);
+
+          const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.54, 0.03), mats.xrayWireAmber);
+          pcb.position.set(0, 0.02, 0);
+          internal.add(pcb);
+
+          const busPts = [
+            -0.8, 0.0, 0,  -0.35, -0.23, 0,
+            -0.35, -0.23, 0,  0, 0.18, 0,
+            0.35, -0.23, 0,  0, 0.18, 0,
+            0.8, 0.0, 0,  0.35, -0.23, 0,
+            -0.58, 0.33, 0,  0, 0.18, 0,
+            0.58, 0.33, 0,  0, 0.18, 0
+          ];
+          const busGeo = new THREE.BufferGeometry();
+          busGeo.setAttribute('position', new THREE.Float32BufferAttribute(busPts, 3));
+          internal.add(new THREE.LineSegments(busGeo, mats.xrayLineAmber));
+
+          root.scale.setScalar(0.94);
+          root.add(surface, internal);
+          root.userData = {
+            surface,
+            internal,
+            update: () => {}
+          };
+          specimens.f1 = root;
+        })();
+
+        return specimens;
+      }
+
+      /* -----------------------------------------------------------------------
+       * 5. INITIALIZE THE THREE.JS OPTICAL SPECIMEN WORKBENCH
+       * ---------------------------------------------------------------------*/
+      function initWorkbench() {
+        const container = document.getElementById('specimen-viewport');
+        if (!container || typeof THREE === 'undefined') return null;
+
+        try {
+          const scene = new THREE.Scene();
+
+          const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+          camera.position.set(0, 0.05, 5.2);
+
+          const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance'
+          });
+          renderer.localClippingEnabled = true;
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.18;
+          container.appendChild(renderer.domElement);
+
+          scene.environment = createStudioEnvironment(renderer);
+
+          // Precision Studio Three-Point Lights
+          const keyLight = new THREE.DirectionalLight(0xFFF6EA, 1.55);
+          keyLight.position.set(4, 6, 5);
+          scene.add(keyLight);
+
+          const fillLight = new THREE.DirectionalLight(0xBAE6FD, 0.9);
+          fillLight.position.set(-5, 2, 4);
+          scene.add(fillLight);
+
+          const rimLight = new THREE.PointLight(0xEB6A38, 2.2, 18);
+          rimLight.position.set(3.5, -2.5, -3);
+          scene.add(rimLight);
+
+          const bioLight = new THREE.PointLight(0x38BDF8, 1.8, 18);
+          bioLight.position.set(-3.5, 2.5, -2);
+          scene.add(bioLight);
+
+          // Complementary Real-Time Clipping Planes (Left: Surface | Right: X-Ray Internals)
+          const planeSolid = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+          const planeXray = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+
+          const carbonTex = makeCarbonTextures();
+          const brassTex = makeBrushedTexture('#CA993E', '#FFF3D1');
+          const darkTex = makeBrushedTexture('#171920', '#3B404E');
+          const telemetryTex = makeTelemetryTexture();
+
+          // Surface Material Registry (all clipped by planeSolid in SLICE mode)
+          const surfaceMats = {
+            porcelain: new THREE.MeshPhysicalMaterial({
+              color: 0xF5F2EA,
+              roughness: 0.11,
+              metalness: 0.04,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.06,
+              side: THREE.DoubleSide
+            }),
+            brass: new THREE.MeshPhysicalMaterial({
+              color: 0xD8A74A,
+              map: brassTex,
+              bumpMap: brassTex,
+              bumpScale: 0.008,
+              metalness: 0.92,
+              roughness: 0.24,
+              clearcoat: 0.35,
+              side: THREE.DoubleSide
+            }),
+            darkMetal: new THREE.MeshPhysicalMaterial({
+              color: 0x1B1E26,
+              map: darkTex,
+              bumpMap: darkTex,
+              bumpScale: 0.01,
+              metalness: 0.82,
+              roughness: 0.32,
+              clearcoat: 0.25,
+              side: THREE.DoubleSide
+            }),
+            carbon: new THREE.MeshPhysicalMaterial({
+              color: 0x242832,
+              map: carbonTex.map,
+              bumpMap: carbonTex.bumpMap,
+              bumpScale: 0.018,
+              metalness: 0.35,
+              roughness: 0.34,
+              clearcoat: 0.85,
+              side: THREE.DoubleSide
+            }),
+            matteGrip: new THREE.MeshStandardMaterial({
+              color: 0x121418,
+              roughness: 0.88,
+              metalness: 0.05,
+              side: THREE.DoubleSide
+            }),
+            telemetry: new THREE.MeshStandardMaterial({
+              map: telemetryTex,
+              emissiveMap: telemetryTex,
+              emissive: 0xFFFFFF,
+              emissiveIntensity: 0.9,
+              roughness: 0.14,
+              side: THREE.DoubleSide
+            }),
+            cellMembrane: new THREE.MeshPhysicalMaterial({
+              color: 0x7DD3FC,
+              transparent: true,
+              opacity: 0.38,
+              roughness: 0.08,
+              metalness: 0.04,
+              clearcoat: 1.0,
+              side: THREE.DoubleSide
+            }),
+            sapphireGlass: new THREE.MeshPhysicalMaterial({
+              color: 0x67E8F9,
+              transparent: true,
+              opacity: 0.38,
+              roughness: 0.04,
+              metalness: 0.05,
+              clearcoat: 1.0,
+              side: THREE.DoubleSide
+            }),
+            amberCore: new THREE.MeshPhysicalMaterial({
+              color: 0xEB6A38,
+              emissive: 0xC84B1F,
+              emissiveIntensity: 0.55,
+              metalness: 0.28,
+              roughness: 0.16,
+              clearcoat: 1.0,
+              side: THREE.DoubleSide
+            }),
+            cyanGlow: new THREE.MeshStandardMaterial({
+              color: 0x38BDF8,
+              emissive: 0x0EA5E9,
+              emissiveIntensity: 0.95,
+              roughness: 0.2,
+              side: THREE.DoubleSide
+            })
+          };
+
+          // Internal X-Ray & Wireframe Material Registry (clipped by planeXray in SLICE mode)
+          const xrayMats = {
+            xrayWireCyan: new THREE.MeshBasicMaterial({
+              color: 0x38BDF8,
+              wireframe: true,
+              transparent: true,
+              opacity: 0.42
+            }),
+            xrayWireAmber: new THREE.MeshBasicMaterial({
+              color: 0xEB6A38,
+              wireframe: true,
+              transparent: true,
+              opacity: 0.62
+            }),
+            xrayCoreAmber: new THREE.MeshStandardMaterial({
+              color: 0xEB6A38,
+              emissive: 0xEB6A38,
+              emissiveIntensity: 1.15,
+              roughness: 0.2,
+              side: THREE.DoubleSide
+            }),
+            xrayLineAmber: new THREE.LineBasicMaterial({
+              color: 0xEB6A38,
+              transparent: true,
+              opacity: 0.85
+            }),
+            xrayLineCyan: new THREE.LineBasicMaterial({
+              color: 0x38BDF8,
+              transparent: true,
+              opacity: 0.72
+            })
+          };
+
+          const allMats = Object.assign({}, surfaceMats, xrayMats);
+          const rig = new THREE.Group();
+          scene.add(rig);
+
+          const specimens = buildAllSpecimens(allMats);
+          Object.keys(specimens).forEach((k) => {
+            specimens[k].visible = (k === state.activeSpecimen);
+            rig.add(specimens[k]);
+          });
+
+          // Apply active Render Pass Mode cleanly
+          function applyPassMode() {
+            const mode = state.passMode;
+            const beam = document.getElementById('slice-beam');
+            const badgeL = document.getElementById('badge-left');
+            const badgeR = document.getElementById('badge-right');
+
+            Object.values(surfaceMats).forEach((m) => {
+              m.clippingPlanes = mode === 'slice' ? [planeSolid] : [];
+              m.needsUpdate = true;
+            });
+
+            Object.values(xrayMats).forEach((m) => {
+              m.clippingPlanes = mode === 'slice' ? [planeXray] : [];
+              m.needsUpdate = true;
+            });
+
+            // Pure architectural mesh mode tunes wireframe contrast cleanly
+            xrayMats.xrayWireCyan.opacity = mode === 'mesh' ? 0.62 : 0.42;
+
+            Object.values(specimens).forEach((sp) => {
+              const { surface, internal } = sp.userData;
+              if (mode === 'slice') {
+                surface.visible = true;
+                internal.visible = true;
+              } else if (mode === 'surface') {
+                surface.visible = true;
+                internal.visible = false;
+              } else if (mode === 'xray') {
+                surface.visible = false;
+                internal.visible = true;
+              } else if (mode === 'mesh') {
+                surface.visible = false;
+                internal.visible = true;
+              }
+            });
+
+            if (beam) {
+              beam.style.opacity = mode === 'slice' ? '1' : '0';
+            }
+            if (badgeL && badgeR) {
+              if (mode === 'slice') {
+                badgeL.textContent = 'Surface';
+                badgeR.textContent = 'X-Ray Internals';
+                badgeR.style.opacity = '1';
+              } else if (mode === 'surface') {
+                badgeL.textContent = 'Studio Surface';
+                badgeR.style.opacity = '0';
+              } else if (mode === 'xray') {
+                badgeL.textContent = 'Full X-Ray Core';
+                badgeR.style.opacity = '0';
+              } else {
+                badgeL.textContent = 'Structural Mesh';
+                badgeR.style.opacity = '0';
+              }
+            }
+          }
+
+          // Resize handling aligned cleanly with container dimensions
+          function updateSize() {
+            const w = Math.max(container.clientWidth, 1);
+            const h = Math.max(container.clientHeight, 1);
+            camera.aspect = w / h;
+            camera.fov = w < 420 ? 41 : 36;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          }
+
+          if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => {
+              updateSize();
+              if (prefersReducedMotion) renderFrame(0, true);
+            });
+            ro.observe(container);
+          }
+          window.addEventListener('resize', () => {
+            updateSize();
+            if (prefersReducedMotion) renderFrame(0, true);
+          });
+
+          const clock = new THREE.Clock();
+          const sliceBeamEl = document.getElementById('slice-beam');
+          const sliceReadoutEl = document.getElementById('slice-readout');
+          const sliceSliderEl = document.getElementById('slice-slider');
+
+          function updateClippingPlanePosition() {
+            // Exact world-space X coordinate at z = 0 matching splitNorm [0..1]
+            const vH = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
+            const vW = vH * camera.aspect;
+            const worldX = (state.splitNorm - 0.5) * vW;
+
+            planeSolid.constant = worldX;
+            planeXray.constant = -worldX;
+
+            const pct = Math.round(state.splitNorm * 100);
+            if (sliceBeamEl) sliceBeamEl.style.left = (state.splitNorm * 100).toFixed(2) + '%';
+            if (sliceReadoutEl) sliceReadoutEl.textContent = state.passMode === 'slice' ? ('Plane: ' + pct + '%') : ('Pass: ' + state.passMode.toUpperCase());
+          }
+
+          let switchScale = 1;
+
+          function renderFrame(elapsed, instant) {
+            const k = instant ? 1 : 0.1;
+
+            state.splitNorm += (state.targetSplitNorm - state.splitNorm) * k;
+            state.orbitYaw += (state.targetYaw - state.orbitYaw) * k;
+            state.orbitPitch += (state.targetPitch - state.orbitPitch) * k;
+            switchScale += (1 - switchScale) * (instant ? 1 : 0.14);
+
+            const motion = prefersReducedMotion ? 0 : 1;
+            const idleYaw = motion ? Math.sin(elapsed * 0.42) * 0.18 : 0;
+            const floatY = motion ? Math.sin(elapsed * 1.1) * 0.05 : 0;
+
+            rig.rotation.y = state.orbitYaw + idleYaw;
+            rig.rotation.x = state.orbitPitch;
+            rig.position.y = floatY;
+            rig.scale.setScalar(switchScale);
+
+            const activeObj = specimens[state.activeSpecimen];
+            if (activeObj && activeObj.userData.update && motion) {
+              activeObj.userData.update(elapsed);
+            }
+
+            updateClippingPlanePosition();
+            renderer.render(scene, camera);
+          }
+
+          function selectSpecimen(key) {
+            if (!specimens[key]) return;
+            const changed = state.activeSpecimen !== key;
+            state.activeSpecimen = key;
+
+            Object.keys(specimens).forEach((k) => {
+              specimens[k].visible = (k === key);
+            });
+
+            if (changed && !prefersReducedMotion) {
+              switchScale = 0.86;
+            }
+
+            // Update Workbench Metadata Copy
+            const meta = SPECIMEN_META[key];
+            if (meta) {
+              const codeEl = document.getElementById('wb-code');
+              const titleEl = document.getElementById('wb-title');
+              const tagEl = document.getElementById('wb-tag');
+              const capEl = document.getElementById('wb-caption');
+              if (codeEl) codeEl.textContent = meta.code;
+              if (titleEl) titleEl.textContent = meta.title;
+              if (tagEl) tagEl.textContent = meta.tag;
+              if (capEl) capEl.textContent = meta.caption;
+            }
+
+            // Highlight Active Specimen Pill
+            document.querySelectorAll('.spec-pill').forEach((pill) => {
+              pill.classList.toggle('is-active', pill.getAttribute('data-specimen') === key);
+            });
+
+            if (prefersReducedMotion) {
+              renderFrame(0, true);
+            }
+          }
+
+          function setPassMode(mode) {
+            state.passMode = mode;
+            document.querySelectorAll('.pass-btn').forEach((b) => {
+              b.classList.toggle('is-active', b.getAttribute('data-pass') === mode);
+            });
+            applyPassMode();
+            if (prefersReducedMotion) {
+              renderFrame(0, true);
+            }
+          }
+
+          // Pointer & Touch Interactions on the 3D Viewport
+          container.addEventListener('mousedown', (e) => {
+            state.isDragging = true;
+            state.dragX = e.clientX;
+            state.dragY = e.clientY;
+          });
+
+          window.addEventListener('mouseup', () => {
+            state.isDragging = false;
+          });
+
+          container.addEventListener('mouseenter', () => {
+            state.isHoveringViewport = true;
+          });
+
+          container.addEventListener('mouseleave', () => {
+            state.isHoveringViewport = false;
+          });
+
+          window.addEventListener('mousemove', (e) => {
+            if (state.isDragging) {
+              const dx = e.clientX - state.dragX;
+              const dy = e.clientY - state.dragY;
+              state.dragX = e.clientX;
+              state.dragY = e.clientY;
+              state.targetYaw += dx * 0.01;
+              state.targetPitch = Math.max(-1.0, Math.min(1.0, state.targetPitch + dy * 0.008));
+              if (prefersReducedMotion) renderFrame(0, true);
+              return;
+            }
+
+            // Smooth optical X-Ray slice tracking on desktop pointer glide
+            if (state.isHoveringViewport && state.passMode === 'slice' && !prefersReducedMotion) {
+              const rect = container.getBoundingClientRect();
+              const norm = (e.clientX - rect.left) / Math.max(rect.width, 1);
+              state.targetSplitNorm = Math.max(0.06, Math.min(0.94, norm));
+              if (sliceSliderEl) sliceSliderEl.value = String(Math.round(state.targetSplitNorm * 100));
+            }
+          });
+
+          // Touch Drag Orbit on Mobile (390px)
+          container.addEventListener('touchstart', (e) => {
+            if (!e.touches.length) return;
+            state.isDragging = true;
+            state.dragX = e.touches[0].clientX;
+            state.dragY = e.touches[0].clientY;
+          }, { passive: true });
+
+          container.addEventListener('touchmove', (e) => {
+            if (!state.isDragging || !e.touches.length) return;
+            const dx = e.touches[0].clientX - state.dragX;
+            const dy = e.touches[0].clientY - state.dragY;
+            state.dragX = e.touches[0].clientX;
+            state.dragY = e.touches[0].clientY;
+            state.targetYaw += dx * 0.012;
+            state.targetPitch = Math.max(-1.0, Math.min(1.0, state.targetPitch + dy * 0.009));
+            if (prefersReducedMotion) renderFrame(0, true);
+          }, { passive: true });
+
+          window.addEventListener('touchend', () => {
+            state.isDragging = false;
+          });
+
+          // Tactile Split Slider Binding
+          if (sliceSliderEl) {
+            sliceSliderEl.addEventListener('input', (e) => {
+              const val = Number(e.target.value) / 100;
+              state.targetSplitNorm = Math.max(0.04, Math.min(0.96, val));
+              if (state.passMode !== 'slice') {
+                setPassMode('slice');
+              }
+              if (prefersReducedMotion) {
+                state.splitNorm = state.targetSplitNorm;
+                renderFrame(0, true);
+              }
+            });
+          }
+
+          // Reset View Button
+          document.getElementById('btn-reset-view')?.addEventListener('click', () => {
+            state.targetYaw = 0.35;
+            state.targetPitch = 0.16;
+            state.targetSplitNorm = 0.54;
+            if (sliceSliderEl) sliceSliderEl.value = '54';
+            setPassMode('slice');
+            if (prefersReducedMotion) renderFrame(0, true);
+          });
+
+          // Pass Buttons & Specimen Selector Pills
+          document.querySelectorAll('.pass-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setPassMode(btn.getAttribute('data-pass')));
+          });
+
+          document.querySelectorAll('.spec-pill').forEach((pill) => {
+            pill.addEventListener('click', () => selectSpecimen(pill.getAttribute('data-specimen')));
+          });
+
+          // Sync Editorial Rows & Cards with the Sticky Workbench
+          document.querySelectorAll('[data-bind-specimen]').forEach((el) => {
+            const key = el.getAttribute('data-bind-specimen');
+            el.addEventListener('mouseenter', () => {
+              if (window.innerWidth >= 1024) {
+                selectSpecimen(key);
+              }
+            });
+            el.addEventListener('click', (e) => {
+              if (e.target.closest('a')) return;
+              selectSpecimen(key);
+              document.querySelectorAll('.index-row.is-active').forEach((r) => r.classList.remove('is-active'));
+              if (el.classList.contains('index-row')) el.classList.add('is-active');
+            });
+          });
+
+          // Explicit "Inspect 3D" Triggers (especially helpful on 390px mobile)
+          document.querySelectorAll('.inspect-trigger').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const key = btn.getAttribute('data-inspect');
+              selectSpecimen(key);
+              if (window.innerWidth < 1024) {
+                document.getElementById('workbench')?.scrollIntoView({
+                  behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                  block: 'start'
+                });
+              }
+            });
+          });
+
+          // Gentle Chapter Sync on Desktop Scroll via IntersectionObserver
+          const chapterSections = document.querySelectorAll('[data-chapter-specimen]');
+          if (typeof IntersectionObserver !== 'undefined') {
+            const io = new IntersectionObserver(
+              (entries) => {
+                if (window.innerWidth < 1024) return;
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    const sp = entry.target.getAttribute('data-chapter-specimen');
+                    if (sp) selectSpecimen(sp);
+                  }
+                });
+              },
+              { rootMargin: '-35% 0px -50% 0px', threshold: 0 }
+            );
+            chapterSections.forEach((sec) => io.observe(sec));
+          }
+
+          let rafId = null;
+          function animate() {
+            rafId = requestAnimationFrame(animate);
+            renderFrame(clock.getElapsedTime(), false);
+          }
+
+          updateSize();
+          applyPassMode();
+          selectSpecimen('gyro');
+
+          return {
+            start: () => {
+              if (prefersReducedMotion) {
+                renderFrame(0, true);
+              }
+              animate();
+            },
+            renderOnce: () => {
+              renderFrame(clock.getElapsedTime(), true);
+            },
+            destroy: () => {
+              if (rafId) cancelAnimationFrame(rafId);
+              renderer.dispose();
+            }
+          };
+        } catch (err) {
+          console.warn('WebGL workbench unavailable:', err);
+          return null;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+       * 6. BOOT ON WINDOW LOAD
+       * ---------------------------------------------------------------------*/
+      window.onload = function () {
+        workbenchEngine = initWorkbench();
+        if (workbenchEngine) {
+          workbenchEngine.start();
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
