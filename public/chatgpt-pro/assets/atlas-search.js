@@ -138,6 +138,13 @@
     window.atlasScene?.setMotion(false);
   }
   document.querySelectorAll('[data-open-archive]').forEach(button => button.addEventListener('click', open));
+  document.querySelectorAll('[data-open-entry]').forEach(link => link.addEventListener('click', event => {
+    const id = link.dataset.openEntry;
+    if (!entries.some(entry => entry.id === id)) return;
+    event.preventDefault();
+    open();
+    showEntry(id);
+  }));
   categories.forEach(button => button.addEventListener('click', () => { showList(); setCategory(button.dataset.category); }));
   query.addEventListener('input', () => { showList(); render(); });
   detail.querySelector('.collection-back').addEventListener('click', () => { render(); showList(true); });
