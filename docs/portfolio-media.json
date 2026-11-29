@@ -1,0 +1,23 @@
+{
+  "provider": "Higgsfield",
+  "model": "gpt_image_2_6",
+  "job_id": "a92151e9-e7a4-4e5b-b885-177642cc2bb5",
+  "quoted_credits": 0,
+  "allowance": "Existing active unlimited allowance",
+  "params": {
+    "quality": "medium",
+    "resolution": "2k",
+    "aspect_ratio": "3:2",
+    "output_format": "webp"
+  },
+  "source_dimensions": [
+    2048,
+    1360
+  ],
+  "source_sha256": "3ca265060bd4895ed3cbf2e07251e13c8c37dd3e5a1bcaa9f8d171bc2d812592",
+  "published_outputs": [
+    "public/chatgpt-pro/assets/atlas-higgsfield.webp",
+    "public/chatgpt-pro/assets/atlas-higgsfield-small.webp"
+  ],
+  "description": "Original artistic still life: processor, green glass cell, continuous aluminium connecting loop, vermilion chess knight. No text, third-party logos, personal photograph or scientific result."
+}

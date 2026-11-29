@@ -1,0 +1,56 @@
+[
+  {
+    "file": "font-5eb09b5ac0e2.woff2",
+    "bytes": 21032,
+    "sha256": "5eb09b5ac0e28b67c2f041c8ba6d244604ca0c0980d65912ab2d47fed84ddc31",
+    "source": "Existing approved portfolio asset"
+  },
+  {
+    "file": "font-5a51946dfffa.woff2",
+    "bytes": 22128,
+    "sha256": "5a51946dfffa82972bc98745359c46761515641fda557c25116459a9f83da4a7",
+    "source": "Existing approved portfolio asset"
+  },
+  {
+    "file": "font-2ee17598a98d.woff2",
+    "bytes": 30092,
+    "sha256": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971",
+    "source": "Existing approved portfolio asset"
+  },
+  {
+    "file": "atlas-original-1312d1c26ca5.webp",
+    "bytes": 131240,
+    "sha256": "1312d1c26ca547085b1acbe0966be5722803434ee17e5e5fa5f6d2d8fa078c2d",
+    "source": "Existing approved portfolio asset"
+  },
+  {
+    "file": "three.module.js",
+    "bytes": 1314681,
+    "sha256": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb",
+    "source": "three.js 0.170.0, MIT license; vendored from pinned npm distribution"
+  },
+  {
+    "file": "RoomEnvironment.js",
+    "bytes": 3606,
+    "sha256": "85869bdd22f7cf0b22e68dcefe6cb710480af0f5c901a76f7a7764fd07fc8014",
+    "source": "three.js 0.170.0, MIT license; vendored from pinned npm distribution"
+  },
+  {
+    "file": "THREE-LICENSE.txt",
+    "bytes": 1081,
+    "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+    "source": "three.js 0.170.0, MIT license; vendored from pinned npm distribution"
+  },
+  {
+    "file": "atlas-higgsfield.webp",
+    "bytes": 88210,
+    "sha256": "0b99c9dbe43c253665dc477f49283cec7c5936e7940c76a611361765d584319f",
+    "source": "Higgsfield GPT Image 2.6, job a92151e9-e7a4-4e5b-b885-177642cc2bb5; original commissioned portfolio artwork; resized and encoded as WebP"
+  },
+  {
+    "file": "atlas-higgsfield-small.webp",
+    "bytes": 23010,
+    "sha256": "6ef2cf690d699fccb6d5450afa0f2c1e0b8578dafa27d87c7a0e5487f56a821c",
+    "source": "Higgsfield GPT Image 2.6, job a92151e9-e7a4-4e5b-b885-177642cc2bb5; original commissioned portfolio artwork; resized and encoded as WebP"
+  }
+]
