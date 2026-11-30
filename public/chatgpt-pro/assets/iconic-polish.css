@@ -1,0 +1,42 @@
+/* The board is an invitation, not an entrance exam. */
+.guided-tour{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;row-gap:0;align-items:center;margin-top:18px;padding:15px 0 0;border-top:1px solid var(--line);font-size:11px}
+.guided-tour-copy{display:flex;flex-direction:column;gap:3px;line-height:1.4;min-width:0}
+.guided-tour-copy strong{font-weight:600;letter-spacing:-.02em}
+.guided-tour-copy span{color:var(--muted)}
+.guided-tour-action{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:10px 0 10px 13px;font-size:12px;font-weight:650;white-space:nowrap;letter-spacing:-.015em;border-left:1px solid var(--line)}
+.guided-tour-action span{font-size:18px;color:var(--red);transition:transform .2s}
+.guided-tour-action:hover span,.guided-tour-action:focus-visible span{transform:translate(2px,-2px)}
+.guided-tour.is-touring .guided-tour-action{color:var(--red)}
+.guided-tour.is-complete .guided-tour-copy strong::after{content:' • completed';color:var(--red);font-weight:500}
+.tour-progress{display:flex;gap:5px;margin-top:11px;grid-column:1/-1}
+.tour-progress span{display:block;height:3px;flex:1;background:var(--line);transition:background .22s}
+.tour-progress .is-reached{background:var(--red)}
+.mobile-selection{display:none}
+.project-index>a{position:relative}
+.project-index>a.is-current::before{content:'';position:absolute;left:0;top:15%;bottom:15%;width:3px;background:var(--red)}
+.project-index>a:hover,.project-index>a:focus-visible{background:rgba(23,26,23,.045)}
+.project-index>a:focus-visible{outline-offset:-3px}
+.project-open{min-height:44px}
+@media(min-width:761px){.work-panel{position:relative}.project-preview{scroll-margin:20px}}
+@media(max-width:760px){
+  .guided-tour{margin-top:13px;padding-top:12px;gap:10px;font-size:10px}
+  .guided-tour-action{min-height:46px;font-size:11px;gap:8px}
+  .mobile-selection{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;margin-top:15px;padding:14px 15px 13px;border:1px solid var(--ink);background:var(--paper)}
+  .mobile-selection-label{grid-column:1/-1;text-transform:uppercase;letter-spacing:.11em;font-size:9px;color:var(--muted)}
+  .mobile-selection-title{font-size:18px;font-weight:600;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}
+  .mobile-selection-link{font-size:11px;border-bottom:1px solid var(--ink);padding:8px 0;white-space:nowrap}
+  .mobile-selection-link span{color:var(--red);font-size:16px}
+  .playground{gap:20px}
+  .project-index>a{min-height:55px}
+}
+@media(max-width:370px){
+  .guided-tour-copy span{font-size:9px}
+  .guided-tour-action{font-size:10px;padding-left:9px}
+  .mobile-selection{padding:12px 10px}
+  .mobile-selection-title{font-size:16px}
+  .mobile-selection-link{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.tour-progress span,.guided-tour-action span{transition:none}}
+
+.skip-board-link{left:240px}
+@media(max-width:550px){.skip-board-link{top:70px;left:12px}}
