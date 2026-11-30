@@ -14,10 +14,12 @@
   <link rel="preload" href="./assets/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/portfolio.css">
   <link rel="stylesheet" href="./assets/move-board.css">
+  <link rel="stylesheet" href="./assets/iconic-polish.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <a class="skip-link" href="#work">Skip to selected work</a>
+  <a class="skip-link skip-board-link" href="#project-index">Skip the chessboard</a>
   <div class="page-shell" id="home">
     <header class="site-header">
       <a class="small-signature" href="#home" aria-label="Adam Zeraiki, home"><span class="signature-mark" aria-hidden="true"></span>Adam Zeraiki</a>
@@ -51,7 +53,7 @@
               <p id="project-summary">A multilingual assistant with policy and approval gates.</p>
               <a class="project-open" id="project-open" href="./minimal/?entry=alfred" data-open-entry="alfred"><span>Explore the project</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
             </div>
-            <nav class="project-index" aria-label="Selected projects">
+            <nav class="project-index" id="project-index" aria-label="Selected projects">
               <a href="./minimal/?entry=alfred" data-open-entry="alfred" data-project="alfred" class="is-current"><span class="project-code" aria-hidden="true">AI</span><span>Alfred</span><span class="project-cell">c3</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
               <a href="./minimal/?entry=ariadne" data-open-entry="ariadne" data-project="ariadne"><span class="project-code" aria-hidden="true">BIO</span><span>ARIADNE Bio</span><span class="project-cell">d5</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
               <a href="./minimal/?entry=paris-builds" data-open-entry="paris-builds" data-project="paris-builds"><span class="project-code" aria-hidden="true">IRL</span><span>Paris Builds</span><span class="project-cell">f6</span><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
@@ -80,5 +82,6 @@
   <script src="./assets/atlas-search.js" defer></script>
   <script src="./assets/move-board.js" defer></script>
   <script src="./assets/portfolio.js" defer></script>
+  <script src="./assets/iconic-polish.js" defer></script>
 </body>
 </html>
